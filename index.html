@@ -308,7 +308,7 @@ const KD=['អាទិត្យ','ចន្ទ','អង្គារ','ពុធ
 const KM=['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
 const khDate=d=>`ថ្ងៃ${KD[d.getDay()]} ទី${d.getDate()} ខែ${KM[d.getMonth()]} ឆ្នាំ${d.getFullYear()}`;
 
-const COLL=['staff','attendance','settings','docs','tasks','org','pbf','xcoef'];
+const COLL=['staff','attendance','settings','docs','tasks','org','pbf','xcoef','fpcfg'];
 const ROLES={admin:'អ្នកគ្រប់គ្រង',doctor:'វេជ្ជបណ្ឌិត',nurse:'គិលានុបដ្ឋាក',pharmacist:'ឱសថការី',lab:'អ្នកពិសោធន៍',cashier:'បេឡាករ',staff:'បុគ្គលិកផ្សេងៗ'};
 const PAY={cash:'សាច់ប្រាក់ (Cash)',hef:'មូលនិធិសមធម៌ (HEF)',nssf:'ប.ស.ស (NSSF)',free:'ឥតគិតថ្លៃ (Free)'};
 const OUTC={recovered:'ជាសះស្បើយ',improved:'ធូរស្រាល',referred:'បញ្ជូនបន្ត',lama:'ចេញមុនពេល (LAMA)',died:'ស្លាប់'};
@@ -460,6 +460,7 @@ const PAGES=[
  {id:'org',km:'រចនាសម្ព័ន្ធ',en:'Organization chart',g:'ធនធានមនុស្ស',i:'<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>'},
  {id:'att',km:'វត្តមានបុគ្គលិក',en:'Attendance',g:'វត្តមាន',i:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'},
  {id:'leave',km:'ច្បាប់ & អវត្តមាន',en:'Leave & absence',g:'វត្តមាន',i:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'},
+ {id:'fp',km:'ម៉ាស៊ីនស្កេនមេដៃ',en:'Fingerprint import',g:'ប្រាក់លើកទឹកចិត្ត',i:'<path d="M8 9a4 4 0 0 1 8 0M6 12a6 6 0 0 1 12 0M5 20c1-2 1-4 1-6M19 20c-1-2-1-4-1-6M9 21c1-2 2-4 2-6M13 21c1-3 1-5 1-8"/>'},
  {id:'pbf',km:'PBF',en:'Monthly attendance score',g:'ប្រាក់លើកទឹកចិត្ត',i:'<circle cx="12" cy="9" r="5"/><path d="M9 13.5L8 21l4-2 4 2-1-7.5"/>'},
  {id:'xc',km:'X មេគុណ',en:'Incentive coefficient',g:'ប្រាក់លើកទឹកចិត្ត',i:'<path d="M6 6l12 12M18 6L6 18"/>'},
  {id:'docs',km:'លិខិត & ឯកសារ',en:'Documents',g:'ការិយាល័យ',i:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'},
@@ -648,6 +649,85 @@ function vOverview(){const d=today(),m=d.slice(0,7);const st=all('staff').filter
  <div class="card"><h4>បុគ្គលិកតាមផ្នែក</h4>${deps.map(([k,n])=>`<div class="hb"><span title="${esc(k)}">${esc(k)}</span><span class="tr"><i style="width:${n/dmx*100}%"></i></span><span class="num">${n}</span></div>`).join('')||'<div class="empty">—</div>'}
   <div style="margin-top:16px" class="sub">ភេទ</div><div class="seg"><i style="width:${N?male/N*100:0}%;background:#0A7C86"></i><i style="width:${N?fem/N*100:0}%;background:#B7791F"></i></div><div class="sub"><span style="color:#0A7C86">●</span> ប្រុស ${male} &nbsp; <span style="color:#B7791F">●</span> ស្រី ${fem}</div></div></div>`;}
 
+/* ================= FINGERPRINT → PBF (ម៉ាស៊ីនស្កេនមេដៃ) ================= */
+const FP_DEF={workdays:[1,2,3,4,5],amLate:'08:15',noon:'12:00',pmMin:'15:00',pmEnd:'16:30',markA:'0',extra:'',map:{}};
+const FP_HOL={'01-01':'ចូលឆ្នាំសកល','01-07':'ទិវាជ័យជម្នះលើរបបប្រល័យពូជសាសន៍','03-08':'ទិវានារីអន្តរជាតិ','05-01':'ទិវាពលកម្ម','06-18':'ព្រះរាជពិធីចម្រើនព្រះជន្មព្រះមាតា','09-24':'ទិវារដ្ឋធម្មនុញ្ញ','10-15':'ទិវាបុណ្យព្រះបរមរតនកោដ្ឋ','10-29':'ព្រះរាជពិធីគ្រងរាជ្យ','11-09':'ទិវាឯករាជ្យជាតិ','12-29':'ទិវាសន្តិភាព'};
+const fpCfg=()=>Object.assign({},FP_DEF,get('fpcfg','fpcfg_main')||{});
+let FP={file:'',rows:null,cols:null,labels:[],people:{},m:null,msg:''};
+const hmin=t=>{const a=/^(\d{1,2}):(\d{2})/.exec(t||'');return a?+a[1]*60+ +a[2]:0;};
+const fmtHM=n=>pad(Math.floor(n/60))+':'+pad(n%60);
+function fpCell(v){if(v==null||v==='')return null;
+ if(v instanceof Date)return {date:ymd(v),min:v.getHours()*60+v.getMinutes()};
+ if(typeof v==='number'){if(v>=20000){const d=new Date(Math.round((v-25569)*864e5));return {date:d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate()),min:d.getUTCHours()*60+d.getUTCMinutes()+(d.getUTCSeconds()>=30?1:0)};}
+  if(v>=0&&v<1)return {date:null,min:Math.round(v*1440)};return null;}
+ const t=String(v).trim();let m;
+ if(m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?:[ T]+(\d{1,2}):(\d{2}))?/.exec(t))return {date:m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]),min:m[4]!=null?+m[4]*60+ +m[5]:null};
+ if(m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})(?:[ T]+(\d{1,2}):(\d{2}))?/.exec(t))return {date:m[3]+'-'+pad(+m[2])+'-'+pad(+m[1]),min:m[4]!=null?+m[4]*60+ +m[5]:null};
+ if(m=/^(\d{1,2}):(\d{2})/.exec(t))return {date:null,min:+m[1]*60+ +m[2]};return null;}
+function fpDetect(rows){const n=Math.max(...rows.slice(0,300).map(r=>r.length),0);const smp=rows.slice(0,400);const st=Array.from({length:n},()=>({dt:0,date:0,time:0,int:0,txt:0,tot:0,set:new Set()}));
+ smp.forEach(r=>{for(let i=0;i<n;i++){const v=r[i];if(v==null||v==='')continue;const c=st[i];c.tot++;const p=fpCell(v);c.set.add(String(v));
+  if(p&&p.date&&p.min!=null)c.dt++;else if(p&&p.date)c.date++;else if(p&&p.min!=null&&typeof v!=='number')c.time++;else if(/^\d{1,8}$/.test(String(v).trim())||(typeof v==='number'&&Number.isInteger(v)))c.int++;else c.txt++;}});
+ const best=(k,f)=>{let b=-1,bs=0;st.forEach((c,i)=>{const sc=c[k]/(c.tot||1);if(c[k]>=3&&sc>.6&&(f?f(c,i):1)&&c[k]>bs){b=i;bs=c[k];}});return b;};
+ const cols={dt:best('dt'),date:-1,time:-1,id:-1,name:-1};
+ if(cols.dt<0){cols.date=best('date');cols.time=best('time');}
+ const used=new Set([cols.dt,cols.date,cols.time]);
+ const rep=(c,tot)=>c.set.size<Math.max(tot,1)*.9;const tot=smp.length;
+ cols.id=best('int',(c,i)=>!used.has(i)&&c.set.size>=2&&rep(c,c.tot))
+ ;if(cols.id<0)cols.id=best('int',(c,i)=>!used.has(i)&&c.set.size>=2);
+ cols.name=best('txt',(c,i)=>!used.has(i)&&i!==cols.id&&rep(c,c.tot));
+ return cols;}
+function fpLabels(rows,cols){const r0=rows[0]||[];const hasHead=!r0.some(v=>{const p=fpCell(v);return p&&(p.date||p.min!=null)&&typeof v!=='string'?true:!!(p&&p.date)});const n=Math.max(...rows.slice(0,300).map(r=>r.length),0);
+ return Array.from({length:n},(_,i)=>(hasHead&&r0[i]!=null&&String(r0[i]).trim()?String(r0[i]).trim():'ជួរ '+String.fromCharCode(65+i%26)));}
+function fpBuild(){const rows=FP.rows,c=FP.cols;const people={};const cnt={};let used=0;
+ rows.forEach(r=>{let date=null,min=null;if(c.dt>=0){const p=fpCell(r[c.dt]);if(p){date=p.date;min=p.min;}}else{if(c.date>=0){const p=fpCell(r[c.date]);if(p)date=p.date;}if(c.time>=0){const p=fpCell(r[c.time]);if(p)min=p.min;}}
+  if(!date||min==null)return;let id=c.id>=0?String(r[c.id]??'').trim():'';if(/^\d+$/.test(id))id=String(+id);const name=c.name>=0?String(r[c.name]??'').trim():'';const key=id||name;if(!key)return;
+  const o=people[key]||(people[key]={key,id,name,n:0,by:{}});if(name&&!o.name)o.name=name;(o.by[date]||(o.by[date]=[])).push(min);o.n++;used++;cnt[date.slice(0,7)]=(cnt[date.slice(0,7)]||0)+1;});
+ Object.values(people).forEach(o=>Object.keys(o.by).forEach(d=>{const a=[...new Set(o.by[d])].sort((x,y)=>x-y);const out=[];a.forEach(v=>{if(!out.length||v-out[out.length-1]>=2)out.push(v);});o.by[d]=out;}));
+ FP.people=people;FP.used=used;const ms=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);if(ms.length&&!FP.mLocked)FP.m=ms[0][0];}
+function fpLoadXlsx(){return new Promise((res,rej)=>{if(window.XLSX)return res();const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>res();sc.onerror=()=>rej(new Error('offline'));document.head.appendChild(sc);});}
+async function fpPick(el){const f=el.files[0];if(!f)return;FP.file=f.name;FP.mLocked=false;
+ try{let rows;if(/\.(xlsx|xls|xlsm)$/i.test(f.name)){await fpLoadXlsx();const wb=window.XLSX.read(await f.arrayBuffer(),{type:'array'});rows=[];wb.SheetNames.forEach(n=>window.XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}).forEach(r=>rows.push(r)));}
+  else{const t=(await f.text()).replace(/^﻿/,'');const ls=t.split(/\r?\n/).filter(l=>l.trim());const dl=ls.some(l=>l.includes('\t'))?'\t':ls.some(l=>l.includes(','))?',':ls.some(l=>l.includes(';'))?';':null;
+   rows=ls.map(l=>(dl?l.split(dl):l.trim().split(/\s+/)).map(x=>x.trim().replace(/^"|"$/g,'')));}
+  FP.rows=rows;FP.cols=fpDetect(rows);FP.labels=fpLabels(rows,FP.cols);fpBuild();FP.msg=Object.keys(FP.people).length?'':'រកមិនឃើញកំណត់ត្រាស្កេន — សូមជ្រើសជួរឈរឱ្យត្រូវ';}
+ catch(e){FP.msg=/offline/.test(e.message)?'មិនអាចទាញ Excel បាន (ត្រូវការអ៊ីនធឺណិត) — សូមរក្សាទុកជា CSV ហើយព្យាយាមម្តងទៀត':'ឯកសារអានមិនបាន៖ '+e.message;FP.rows=null;}
+ el.value='';render();}
+function fpCol(k,v){FP.cols[k]=+v;fpBuild();render();}
+const fpOff=(c,date)=>{const d=new Date(date+'T00:00');return !c.workdays.includes(d.getDay())||!!FP_HOL[date.slice(5)]||c.extra.split(/\s+/).some(x=>x&&x.slice(0,10)===date);};
+function fpCode(c,mins,off,rec){
+ if(mins.length){const a=mins[0],z=mins[mins.length-1];let p=0;const am=a<hmin(c.noon),pm=z>=hmin(c.pmMin);if(am)p+=2;if(pm)p+=2;if(am&&a>hmin(c.amLate))p-=1;if(pm&&z<hmin(c.pmEnd))p-=1;return p>0?String(p):'';}
+ if(rec&&rec.status==='leave')return 'P';if(rec&&rec.status==='absent')return 'A';if(off)return 'X';return c.markA==='1'?'A':'';}
+function fpTargets(m){const r=pbfRec(m);return r?r.rows.map(x=>({name:x.name,staffId:x.staffId})):all('staff').filter(s=>s.active!==false&&s.role!=='admin').sort((a,b)=>a.name.localeCompare(b.name)).map(s=>({name:s.name,staffId:s.id}));}
+function fpMatch(m){const c=fpCfg();const T=fpTargets(m),P=Object.values(FP.people);const used=new Set();
+ const pairs=T.map(t=>{const sid=t.staffId||(all('staff').find(s=>xN(s.name)===xN(t.name))||{}).id;const p=P.find(p=>(c.map[p.key]&&xN(c.map[p.key])===xN(t.name))||(p.name&&xN(p.name)===xN(t.name)));if(p)used.add(p.key);return {t,p,sid};});
+ return {pairs,unP:P.filter(p=>!used.has(p.key)).sort((a,b)=>b.n-a.n),T};}
+function fpCalc(m,pair){const c=fpCfg();const [Y,M]=m.split('-').map(Number);const dim=new Date(Y,M,0).getDate();const recs={};if(pair.sid)all('attendance').filter(a=>a.staffId===pair.sid&&inMonth(a.date,m)).forEach(a=>recs[a.date]=a);
+ const days=[];let sum=0,miss=0;for(let d=1;d<=dim;d++){const dt=m+'-'+pad(d);const code=fpCode(c,(pair.p&&pair.p.by[dt])||[],fpOff(c,dt),recs[dt]);days.push(code);if(/^\d$/.test(code))sum+=+code;if(code===''&&!fpOff(c,dt)&&new Date(dt)<=new Date())miss++;}return {days,sum,miss};}
+function fpAssign(key,name){const rec=get('fpcfg','fpcfg_main')||{id:'fpcfg_main'};rec.map=Object.assign({},rec.map||{});if(name)rec.map[key]=name;else delete rec.map[key];put('fpcfg',rec);render();}
+const FPCOL={'4':'#DDF3E9','3':'#E6F3D2','2':'#FBEFD5','1':'#FCE3C8',X:'#E8EDF0',P:'#E0EBFB',A:'#FBE0E0'};
+function vFP(){const m=FP.m||today().slice(0,7);const ed=isHR();const c=fpCfg();const [Y,M]=m.split('-').map(Number);const dim=new Date(Y,M,0).getDate();
+ const bar=`<div class="bar"><input type="month" class="mono" value="${m}" onchange="FP.m=this.value;FP.mLocked=true;render()"><label class="btn pri" style="cursor:pointer">📂 ជ្រើសឯកសារពីម៉ាស៊ីន<input type="file" accept=".csv,.txt,.dat,.xls,.xlsx,.xlsm" style="display:none" onchange="fpPick(this)"></label><button class="btn" onclick="fpRules()">⚙️ ច្បាប់គណនា</button><span class="sp"></span>${FP.file?`<span class="sub">${esc(FP.file)}</span>`:''}</div>`;
+ const how=`<div class="card"><h4>របៀបគណនាពិន្ទុវត្តមានពីម៉ាស៊ីនស្កេន</h4><div class="sub" style="line-height:1.9">ស្កេនព្រឹក (មុន ${c.noon}) = <b>២</b> ពិន្ទុ · ស្កេនល្ងាច (ចាប់ពី ${c.pmMin}) = <b>២</b> ពិន្ទុ · ចូលយឺតក្រោយ ${c.amLate} ដក <b>១</b> · ចេញមុន ${c.pmEnd} ដក <b>១</b>។ ថ្ងៃឈប់ (${['អា','ច','អ','ពុ','ព្រ','សុ','ស'].filter((_,i)=>!c.workdays.includes(i)).join(', ')} និងបុណ្យជាតិ) = <b>X</b> · ថ្ងៃធ្វើការគ្មានស្កេនតែមានកំណត់ត្រាច្បាប់ = <b>P</b>។ ច្បាប់នេះជាការសន្មត់ តាមទម្រង់ក្នុង T2026 — សូមកែក្នុង «ច្បាប់គណនា» ឱ្យត្រូវនឹងគោលការណ៍មន្ទីរពេទ្យ មុនដាក់ចូល PBF។</div></div>`;
+ if(!FP.rows)return bar+(FP.msg?`<div class="alert bad">${FP.msg}</div>`:'')+`<div class="card" style="text-align:center;padding:34px"><h4 style="justify-content:center">នាំចូលទិន្នន័យស្កេនមេដៃ</h4><div class="sub" style="max-width:520px;margin:0 auto 14px;line-height:1.8">ទាញឯកសារកំណត់ត្រាចូល-ចេញពីម៉ាស៊ីនស្កេន (ZKTeco ឬស្រដៀងគ្នា៖ .dat .csv .txt .xls .xlsx) ដែលមានលេខ/ឈ្មោះបុគ្គលិក និងកាលបរិច្ឆេទ-ម៉ោងស្កេន។ ប្រព័ន្ធនឹងគណនាពិន្ទុតាមថ្ងៃ ហើយបង្ហាញជាមុនមុននឹងដាក់ចូល PBF។</div></div>`+how;
+ const mt=fpMatch(m),cl=FP.labels,cols=FP.cols;const opt=k=>`<select onchange="fpCol('${k}',this.value)"><option value="-1">—</option>${cl.map((l,i)=>`<option value="${i}" ${cols[k]===i?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+ const rowsHtml=mt.pairs.map(x=>{const r=x.p?fpCalc(m,x):null;return `<tr><td class="n">${esc(x.t.name)}${x.p?'':' <span class="sub">(គ្មានស្កេន)</span>'}</td>${Array.from({length:dim},(_,j)=>{const v=r?r.days[j]:'';return `<td style="background:${FPCOL[v]||'transparent'}" title="${x.p&&x.p.by[m+'-'+pad(j+1)]?x.p.by[m+'-'+pad(j+1)].map(fmtHM).join(' '):''}">${v}</td>`;}).join('')}<td><b>${r?r.sum:''}</b></td><td>${r&&r.miss?`<span class="c-a">${r.miss}</span>`:''}</td></tr>`;}).join('');
+ const matched=mt.pairs.filter(x=>x.p).length;
+ return bar+(FP.msg?`<div class="alert bad">${FP.msg}</div>`:'')+`<div class="stats">${stat('កំណត់ត្រាស្កេន',FP.used,Object.keys(FP.people).length+' លេខ/ឈ្មោះក្នុងម៉ាស៊ីន','#0A7C86')}${stat('ផ្គូផ្គងបាន',matched+' / '+mt.pairs.length,'ក្នុងតារាង'+(pbfRec(m)?' PBF':'បុគ្គលិក'),'#1F9D6B')}${stat('មិនទាន់ផ្គូផ្គង',mt.unP.length,'លេខក្នុងម៉ាស៊ីន',mt.unP.length?'#B7791F':'#1F9D6B')}</div>
+ <div class="card"><h4>ជួរឈរក្នុងឯកសារ</h4><div class="fg"><label class="f"><span>លេខបុគ្គលិក (ID)</span>${opt('id')}</label><label class="f"><span>ឈ្មោះ</span>${opt('name')}</label><label class="f"><span>កាលបរិច្ឆេទ + ម៉ោង</span>${opt('dt')}</label><label class="f"><span>កាលបរិច្ឆេទ (បើញែក)</span>${opt('date')}</label><label class="f"><span>ម៉ោង (បើញែក)</span>${opt('time')}</label></div></div>
+ ${mt.unP.length?`<div class="card p0"><div style="padding:14px 16px 0"><h4>ផ្គូផ្គងលេខក្នុងម៉ាស៊ីនទៅបុគ្គលិក</h4></div><div class="tw"><table class="t"><thead><tr><th>លេខ</th><th>ឈ្មោះក្នុងម៉ាស៊ីន</th><th class="r">ស្កេន</th><th>ជាបុគ្គលិក</th></tr></thead><tbody>${mt.unP.map(p=>`<tr><td class="num">${esc(p.id)}</td><td>${esc(p.name)}</td><td class="r num">${p.n}</td><td>${ed?`<select onchange="fpAssign('${esc(p.key)}',this.value)"><option value="">— ជ្រើស —</option>${[...new Map(mt.T.map(t=>[xN(t.name),t.name])).values()].map(n=>`<option>${esc(n)}</option>`).join('')}</select>`:''}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+ <div class="card p0"><div style="padding:14px 16px 0"><h4>លទ្ធផលគណនា ខែ ${KM[M-1]} ${Y}</h4><div class="sub" style="margin-top:-6px">ដាក់កណ្ដុរលើក្រឡាដើម្បីមើលម៉ោងស្កេន · «ខ្វះ» = ថ្ងៃធ្វើការដែលមិនទាន់មានពិន្ទុ</div></div><div class="tw" style="padding:10px 16px 16px"><table class="ag" border="1"><thead><tr><th>ឈ្មោះ</th>${Array.from({length:dim},(_,i)=>`<th>${i+1}</th>`).join('')}<th>សរុប</th><th>ខ្វះ</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></div>
+ ${ed?`<div class="bar"><span class="sp"></span><button class="btn" onclick="fpApply('fill')">ដាក់ចូល PBF (មិនជាន់ក្រឡាដែលបានបំពេញ)</button><button class="btn pri" onclick="fpApply('all')">ដាក់ចូល PBF (ជាន់លើទាំងអស់)</button></div>`:''}`+how;}
+function fpRules(){const c=fpCfg();const dn=['អាទិត្យ','ច័ន្ទ','អង្គារ','ពុធ','ព្រហស្បតិ៍','សុក្រ','សៅរ៍'];
+ openModal('ច្បាប់គណនាពិន្ទុវត្តមាន',`<div class="fg">${fld('ចូលយឺតក្រោយម៉ោង',inp('fp_al',c.amLate,'type="time"'))}${fld('ព្រឹកនិយាយត្រឹមម៉ោង',inp('fp_nn',c.noon,'type="time"'))}${fld('ល្ងាចរាប់ពីម៉ោង',inp('fp_pm',c.pmMin,'type="time"'))}${fld('ចេញមុនម៉ោង (ដក ១)',inp('fp_pe',c.pmEnd,'type="time"'))}${fld('គ្មានស្កេនថ្ងៃធ្វើការ',sel('fp_a',[['0','ទុកទទេ'],['1','ដាក់ A']],c.markA),'w2')}
+ <div class="f wf"><span>ថ្ងៃធ្វើការ</span><div class="radios" style="display:flex;gap:10px;flex-wrap:wrap">${dn.map((n,i)=>`<label><input type="checkbox" class="fpw" value="${i}" ${c.workdays.includes(i)?'checked':''}> ${n}</label>`).join('')}</div></div>
+ ${fld('ថ្ងៃបុណ្យបន្ថែមក្នុងឆ្នាំ (ថ្ងៃទី ប្រតិទិនចន្ទគតិ) — មួយថ្ងៃក្នុងមួយបន្ទាត់ ទម្រង់ YYYY-MM-DD',ta('fp_ex',c.extra.split(/\s+/).filter(Boolean).join('\n'),'class="mono" style="min-height:90px"'),'wf')}</div>
+ <div class="sub" style="margin-top:8px">បុណ្យជាតិថេរដែលដាក់រួចស្រាប់៖ ${Object.keys(FP_HOL).join(', ')} (ខែ-ថ្ងៃ)។ ថ្ងៃបុណ្យតាមចន្ទគតិ (ចូលឆ្នាំខ្មែរ ភ្ជុំបិណ្ឌ បុណ្យអុំទូក ។ល។) សូមបញ្ចូលខាងលើ។</div>`,SAVE_FOOT('fp_save'),'sm');
+ mq('#fp_save').onclick=()=>{const rec=get('fpcfg','fpcfg_main')||{id:'fpcfg_main'};Object.assign(rec,{amLate:mv('#fp_al'),noon:mv('#fp_nn'),pmMin:mv('#fp_pm'),pmEnd:mv('#fp_pe'),markA:mv('#fp_a'),workdays:[...topM().querySelectorAll('.fpw')].filter(x=>x.checked).map(x=>+x.value),extra:$('#fp_ex')?topM().querySelector('#fp_ex').value.split(/\s+/).filter(Boolean).join(' '):''});put('fpcfg',rec);closeModal();toast('បានរក្សាទុកច្បាប់','ok');render();};}
+function fpApply(mode){const m=FP.m||today().slice(0,7);const rec=pbfRec(m);if(!rec){toast('ត្រូវបង្កើតតារាង PBF ខែនេះជាមុន (ទំព័រ PBF)','wa');return;}
+ const mt=fpMatch(m);let n=0,cells=0;const none=[];
+ rec.rows.forEach((r,i)=>{const x=mt.pairs[i];if(!x||!x.p){none.push(r.name);return;}const calc=fpCalc(m,x);calc.days.forEach((v,j)=>{if(mode==='fill'&&String(r.days[j]??'').trim()!=='')return;if(String(r.days[j]??'')!==v){r.days[j]=v;cells++;}});n++;});
+ put('pbf',rec);PBF_M=m;toast(`ដាក់ចូល PBF ${n} នាក់ · ${cells} ក្រឡា`+(none.length?` · មិនមានស្កេន ${none.length} នាក់`:''),none.length?'wa':'ok');go('pbf');}
+
 /* ================= SETTINGS ================= */
 function vSet(){const s=S();
  return `<div class="card"><h4>🏥 ព័ត៌មានមន្ទីរពេទ្យ</h4><div class="fg">${fld('ឈ្មោះ (ខ្មែរ)',inp('st_km',s.hospKm),'w2')}${fld('ឈ្មោះ (English)',inp('st_en',s.hospEn),'w2')}${fld('អាសយដ្ឋាន',inp('st_addr',s.addr))}${fld('ទូរស័ព្ទ',inp('st_ph',s.phone,'class="mono"'))}${fld('អត់ឱនយឺត (នាទី)',inp('st_lg',s.lateGrace,'type="number" class="mono"'))}${fld('ចាក់សោស្វ័យប្រវត្តិ (នាទី)',inp('st_lk',s.lockMin,'type="number" class="mono"'))}</div>
@@ -732,7 +812,7 @@ function orgTemplate(){const mk=(title,parent,level,order)=>put('org',{title,par
  mk('ប្រធានការិយាល័យរដ្ឋបាល',a2,1,1);mk('ប្រធានការិយាល័យគណនេយ្យ',a2,1,2);toast('បានបង្កើតគំរូ — ចុចលើប្រអប់ដើម្បីដាក់ឈ្មោះ និងរូបថត','ok');render();}
 function orgPrint(){printHTML(phead('រចនាសម្ព័ន្ធ'+esc(S().hospKm||''))+`<div class="org">${orgTree('',true,0)}</div>`+sig('ប្រធានមន្ទីរពេទ្យ',''),'A4L');}
 /* ================= BOOT ================= */
-const VIEWS={overview:vOverview,allstaff:vStaff,org:offOrg,att:vAtt,leave:offLeave,pbf:offPbf,xc:offX,docs:()=>offDocsTab('off_adm'),tasks:()=>offTasksTab('off_adm'),attendance:vAtt,settings:vSet};
+const VIEWS={overview:vOverview,allstaff:vStaff,org:offOrg,att:vAtt,leave:offLeave,pbf:offPbf,xc:offX,fp:vFP,docs:()=>offDocsTab('off_adm'),tasks:()=>offTasksTab('off_adm'),attendance:vAtt,settings:vSet};
 load();seed();flush();
 $('#lkHosp').textContent=S().hospKm||'';buildPad();setLockMode('login');clock();setInterval(clock,1000);updSync();
 document.addEventListener('keydown',e=>{if($('#lock').style.display!=='none'){if(/^\d$/.test(e.key))padKey(e.key);else if(e.key==='Backspace')padKey('<');else if(e.key==='Enter')padKey('OK');else if(e.key==='Escape')padKey('C');}});
