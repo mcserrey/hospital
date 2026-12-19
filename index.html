@@ -812,7 +812,11 @@ function nlYear(y){NL_Y=String(y);render();}
 function nlNewYear(){const y=(window.prompt('បញ្ចូលឆ្នាំថ្មី (ឧ. 2027)',String(+nlYears()[0]+1))||'').trim();if(!/^\d{4}$/.test(y))return;NL_Y=y;render();}
 function nlRows(c){const hd=new Set(c.hide||[]);const st=rptRows({from:'9999-01-01',to:'9999-01-01',notes:{}}).map(r=>r.s);const L=st.filter(x=>!hd.has(x.id)&&(!c.prof||(c.prof==='other'?!PROFS.some(p=>p[0]===profOf(x)):profOf(x)===c.prof)));
  const GR=['ឧត្តម','មធ្យម','បឋម'];const pr=x=>{const t=(x.post||'').trim();if(!t)return 900;const i=POSTS.indexOf(t);if(i>=0)return i;return 50+(t.startsWith('ប្រធាន')?0:t.startsWith('អនុ')?1:t.startsWith('នាយ')?2:3);};const ei=x=>{const i=EMPT.findIndex(e=>e[0]===x.emp);return i<0?9:i;};const gi=x=>{const i=GR.indexOf((x.grade||'').trim());return i<0?9:i;};
- L.sort((a,b)=>pr(a)-pr(b)||ei(a)-ei(b)||gi(a)-gi(b)||a.name.localeCompare(b.name));
+ const pk=x=>{const km=(PROFS.find(q=>q[0]===(x.profX?'':profOf(x)))||[0,''])[1];const t=[x.profX,km,x.title].filter(Boolean).join(' ');const k=profOf(x);
+  if(/ឯកទេស/.test(t))return 0;if(/កម្មករ/.test(t))return 11;if(/អនាម័យ/.test(t))return 12;
+  if(!x.profX&&k==='doctor'||/វេជ្ជបណ្ឌិត|វេជ្ជសាស្ត្រ/.test(t))return 1;if(!x.profX&&k==='dentist'||/ទន្ត/.test(t))return 2;if(!x.profX&&k==='pharmacy'||/ឳសថ|ឱសថ/.test(t))return 3;
+  if(!x.profX&&k==='labo'||/ពិសោធ/.test(t))return 4;if(!x.profX&&k==='pt'||/ចលនា/.test(t))return 5;if(/វិទ្យុ/.test(t))return 6;if(!x.profX&&k==='nurse'||/គិលានុ/.test(t))return 7;if(!x.profX&&k==='midwife'||/ឆ្មប/.test(t))return 8;return 9;};
+ L.sort((a,b)=>pr(a)-pr(b)||pk(a)-pk(b)||gi(a)-gi(b)||ei(a)-ei(b)||a.name.localeCompare(b.name));
  return L.concat(c.prof?[]:(c.extra||[]).map((x,i)=>Object.assign({},x,{_x:i,id:'x'+i})));}
 const nlXs=(c,fn)=>{const cc=nlCfg();fn(cc);nlWrite(cc);render();};
 function nlDel(id){nlXs(0,c=>{if(id[0]==='x'&&!get('staff',id)){c.extra.splice(+id.slice(1),1);}else{c.hide=[...(c.hide||[]),id];}});}
