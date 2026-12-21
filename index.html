@@ -1616,7 +1616,7 @@ function orgPrint(){if(ORG_MODE==='auto'){printHTML(phead('រចនាសម្
  printHTML(phead('រចនាសម្ព័ន្ធ'+esc(S().hospKm||''))+`<div class="org">${orgTree('',true,0)}</div>`+sig('ប្រធានមន្ទីរពេទ្យ',''),'A4L');}
 function orgAuto(){const rows=nlViewRows(nlCfg());const by=new Map();all('staff').forEach(x=>{const k=xN(x.name);if(!by.has(k))by.set(k,x);});
  const P=r=>String(r.post||'').trim();const kn=(m,k)=>(m.find(x=>x[0]===k)||[0,k||''])[1];
- const COL=['#C0392B','#7C3AED','#2F6FD6','#1F9D6B'],YEL='#E5A800',BLU='#2563EB',GRY='#64748B';
+ const COL=['#C0392B','#7C3AED','#2F6FD6','#1F9D6B'],YEL='#F2C500',GLD='#B8912A',RED='#C0392B',BLU='#2563EB',GRY='#64748B';
  const card=(r,c)=>{const st=by.get(xN(r.name))||{};const ph=st.photo||'';const pf=r.profX||kn(PROFS,r.prof);return `<div class="oac" style="--c:${c}">${ph?`<img src="${ph}" alt="">`:`<div class="oav2">${esc(String(r.name||'?').trim()[0]||'?')}</div>`}<div class="oat"><div class="oap">${esc(P(r)||'—')}</div><div class="oan">${esc(r.name||'')}</div>${pf?`<div class="oas">${esc(pf)}</div>`:''}</div></div>`;};
  const band=(t,c,inner,n)=>inner?`<div class="oab" style="--c:${c}"><div class="oabh"><b>${t}</b><span>${khD(n)} នាក់</span></div><div class="oabr">${inner}</div></div><div class="oaln"></div>`:'';
  const rest=rows.filter(r=>true);
@@ -1640,10 +1640,10 @@ function orgAuto(){const rows=nlViewRows(nlCfg());const by=new Map();all('staff'
  const css=`<style>.oa{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:6px 4px}.oasum{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}.oasum span{padding:3px 12px;border-radius:99px;background:color-mix(in srgb,var(--pr,#2F6FD6) 12%,transparent);font-size:12.5px;font-weight:600}.oab{border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 5%,transparent);border-radius:16px;padding:10px 14px 14px}.oabh{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:var(--c)}.oabh span{font-size:12px;opacity:.85}.oabr{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.oaln{height:22px;width:2px;background:linear-gradient(var(--bd,#cbd5e1),var(--bd,#cbd5e1));margin:0 auto;position:relative}.oaln:last-child{display:none}.oaln::after{content:'';position:absolute;left:-3px;bottom:-1px;width:8px;height:8px;border-radius:50%;background:var(--bd,#94a3b8)}.oac{display:flex;gap:10px;align-items:center;min-width:200px;max-width:260px;padding:9px 12px;border-radius:14px;background:var(--card,#fff);box-shadow:0 1px 4px rgba(15,23,42,.12),inset 4px 0 0 var(--c)}.oac img,.oav2{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none}.oav2{display:flex;align-items:center;justify-content:center;background:var(--c);color:#fff;font-weight:700}.oat{line-height:1.35;min-width:0}.oap{font-size:11.5px;color:var(--c);font-weight:700}.oan{font-size:14px;font-weight:700}.oas{font-size:11.5px;opacity:.7}.oagrid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;width:100%;align-items:start}.oacell{display:flex;flex-direction:column;gap:8px}.oacell .oac{min-width:0;max-width:none;width:100%;box-sizing:border-box}.oae{justify-content:center;opacity:.45;font-size:12.5px;box-shadow:none;border:1px dashed var(--c);background:transparent;min-height:60px}.oaoh{text-align:center;font-size:13px;font-weight:700;color:var(--c);padding:6px 4px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,transparent)}.oag{border:1px solid var(--bd,#cbd5e1);border-radius:12px;padding:6px 12px;min-width:220px;background:var(--card,#fff)}.oag summary{cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none}.oag summary span{margin-left:auto;font-weight:700;color:var(--c)}.oag summary small{opacity:.7}.oagl{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12.5px}.oagl small{opacity:.65}</style>`;
  const bd=(t,c,inner,n)=>band(t,c,inner,n);
  return css+`<div class="oa"><div class="oasum"><span>សរុប ${khD(rows.length)} នាក់</span><span>ប្រុស ${khD(m)} នាក់</span><span>ស្រី ${khD(rows.length-m)} នាក់</span></div>`
-  +bd('ថ្នាក់ដឹកនាំមន្ទីរពេទ្យ',COL[0],top.map(r=>card(r,COL[0])).join(''),top.length)
-  +bd('អនុប្រធានមន្ទីរពេទ្យ',COL[0],dep.map(r=>card(r,COL[0])).join(''),dep.length)
+  +bd('ថ្នាក់ដឹកនាំមន្ទីរពេទ្យ',GLD,top.map(r=>card(r,GLD)).join(''),top.length)
+  +bd('អនុប្រធានមន្ទីរពេទ្យ',YEL,dep.map(r=>card(r,YEL)).join(''),dep.length)
   +bd('ការិយាល័យ',COL[1],offH,offR.length)
-  +bd('នាយផ្នែក',YEL,sec.map(r=>card(r,YEL)).join(''),sec.length)
+  +bd('នាយផ្នែក',RED,sec.map(r=>card(r,RED)).join(''),sec.length)
   +bd('នាយសាល',BLU,sal.map(r=>card(r,BLU)).join(''),sal.length)
   +bd('តួនាទីផ្សេងៗ',GRY,oth.map(r=>card(r,GRY)).join(''),oth.length)
   +bd('មន្ត្រី និងបុគ្គលិក តាមជំនាញ',COL[3],lowH,low.length)
@@ -1722,22 +1722,23 @@ function vDegree(){const SC=degScope(),ord=SC.ord,st=SC.st,L=all('degree').filte
  const tb=`<div class="bar" style="flex-wrap:wrap"><span class="sub">${khD(L.length)} សញ្ញាបត្រ · ${khD(st.length)} បុគ្គលិក</span><span class="sp"></span><div class="srch"><input placeholder="🔎 ស្វែងរក ឈ្មោះ/ជំនាញ/សាលា..." value="${esc(DEG_Q)}" onchange="DEG_Q=this.value;render()"></div><button class="btn" onclick="degPrint()">🖨 បោះពុម្ព</button><button class="btn" onclick="degXls()">⬇ Excel</button><button class="btn pri" onclick="degForm()">＋ បន្ថែមសញ្ញាបត្រ</button></div>`;
  if(DEG_TAB==='list'){
   const NLr=nlViewRows(nlCfg()),by=new Map();degStaff().forEach(s=>{const k=xN(s.name);if(!by.has(k))by.set(k,s);});
-  const rows=[];let seen=new Set();
+  const rows=[];let seen=new Set();const nlt=r=>[r.grade,r.prof].join(' ').toLowerCase();
   NLr.forEach(r=>{const s=by.get(xN(r.name));
-   if(!s){if(DEG_F||(q&&!String(r.name||'').toLowerCase().includes(q)))return;rows.push({nm:r.name,un:1});return;}
+   if(!s){if(DEG_F||(q&&!(String(r.name||'')+' '+nlt(r)).toLowerCase().includes(q)))return;rows.push({nm:r.name,un:1,r});return;}
    if(seen.has(s.id))return;seen.add(s.id);
    const ds=all('degree').filter(d=>d.staffId===s.id).sort((a,b)=>degRank(a.level)-degRank(b.level));
-   const hit=ds.filter(d=>(!DEG_F||(DEG_F!=='none'&&degOk(d)))&&(!q||[s.name,d.title,d.major,d.school,d.certNo].join(' ').toLowerCase().includes(q)));
-   if(DEG_F==='none'){if(!ds.length&&(!q||s.name.toLowerCase().includes(q)))rows.push({s});return;}
-   if(DEG_F){hit.forEach(d=>rows.push({s,d}));return;}
-   if(!ds.length){if(!q||s.name.toLowerCase().includes(q))rows.push({s});}else hit.forEach(d=>rows.push({s,d}));});
+   const hit=ds.filter(d=>(!DEG_F||(DEG_F!=='none'&&degOk(d)))&&(!q||[s.name,nlt(r),d.title,d.major,d.school,d.certNo].join(' ').toLowerCase().includes(q)));
+   if(DEG_F==='none'){if(!ds.length&&(!q||(s.name+' '+nlt(r)).toLowerCase().includes(q)))rows.push({s,r});return;}
+   if(DEG_F){hit.forEach(d=>rows.push({s,d,r}));return;}
+   if(!ds.length){if(!q||(s.name+' '+nlt(r)).toLowerCase().includes(q))rows.push({s,r});}else hit.forEach(d=>rows.push({s,d,r}));});
   let pv=null,n=0;
-  body=`<div class="card p0"><div class="tw"><table class="t"><thead><tr><th>ល.រ</th><th>បុគ្គលិក</th><th>កម្រិត</th><th>ឯកទេស/ជំនាញ</th><th>សាកលវិទ្យាល័យ/សាលា</th><th>ឆ្នាំ</th><th>លេខសញ្ញាបត្រ</th><th></th></tr></thead><tbody>${rows.map(x=>{
+  body=`<div class="card p0"><div class="tw"><table class="t"><thead><tr><th>ល.រ</th><th>បុគ្គលិក</th><th>កម្រិត</th><th>ថ្នាក់</th><th>ឯកទេស/ជំនាញ</th><th>សាកលវិទ្យាល័យ/សាលា</th><th>ឆ្នាំ</th><th>លេខសញ្ញាបត្រ</th><th></th></tr></thead><tbody>${rows.map(x=>{
    const key=x.s?x.s.id:'u:'+x.nm,first=pv!==key;pv=key;if(first)n++;
    const no=first?`<td class="mono">${khD(n)}</td>`:'<td></td>',nm=first?`<td><b>${esc(x.s?x.s.name:x.nm)}</b></td>`:'<td></td>';
-   if(x.un)return `<tr class="click" onclick="toast('ឈ្មោះនេះមិនទាន់មានក្នុងទិន្នន័យមន្ត្រី')">${no}${nm}<td colspan="6">${chip('មិនទាន់មានក្នុងទិន្នន័យមន្ត្រី','wa')}</td></tr>`;
-   if(!x.d)return `<tr class="click" onclick="degForm('','${x.s.id}')">${no}${nm}<td>${chip('មិនទាន់មាន','wa')}</td><td colspan="4" class="sub">ចុចដើម្បីបន្ថែមសញ្ញាបត្រ</td><td><button class="btn sm" onclick="event.stopPropagation();degForm('','${x.s.id}')">＋</button></td></tr>`;
-   const d=x.d,l=degLv(d.level);return `<tr class="click" onclick="degForm('${d.id}')">${no}${nm}<td>${chip(l[1],'')}<span class="sub" style="color:${tc(l[3])}">${l[2]}</span></td><td>${esc(d.major||d.title||'—')}</td><td>${esc(d.school||'—')}${d.country?`<span class="sub">${esc(d.country)}</span>`:''}</td><td class="mono">${esc(d.year||'—')}</td><td class="mono">${esc(d.certNo||'—')}</td><td>${d.scanUrl?`<a href="${esc(d.scanUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${chip('ឯកសារ ↗','ok')}</a>`:''}<button class="btn sm" title="បន្ថែមសញ្ញាបត្រ" onclick="event.stopPropagation();degForm('','${d.staffId}')">＋</button></td></tr>`;}).join('')||'<tr><td colspan="8" class="empty">គ្មានទិន្នន័យ</td></tr>'}</tbody></table></div></div>`;
+   const gr=first?`<td>${esc(x.r.grade||'—')}</td>`:'<td></td>',pf=first?`<td>${esc(x.r.prof||'—')}</td>`:'<td></td>';
+   if(x.un)return `<tr class="click" onclick="toast('ឈ្មោះនេះមិនទាន់មានក្នុងទិន្នន័យមន្ត្រី')">${no}${nm}${gr}<td>${chip('មិនទាន់មានក្នុងទិន្នន័យមន្ត្រី','wa')}</td>${pf}<td colspan="4"></td></tr>`;
+   if(!x.d)return `<tr class="click" onclick="degForm('','${x.s.id}')">${no}${nm}${gr}<td>${chip('មិនទាន់មាន','wa')}</td>${pf}<td colspan="3" class="sub">ចុចដើម្បីបន្ថែមសញ្ញាបត្រ</td><td><button class="btn sm" onclick="event.stopPropagation();degForm('','${x.s.id}')">＋</button></td></tr>`;
+   const d=x.d,l=degLv(d.level);return `<tr class="click" onclick="degForm('${d.id}')">${no}${nm}${gr}<td>${chip(l[1],'')}<span class="sub" style="color:${tc(l[3])}">${l[2]}</span></td>${pf}<td>${esc(d.school||'—')}${d.country?`<span class="sub">${esc(d.country)}</span>`:''}</td><td class="mono">${esc(d.year||'—')}</td><td class="mono">${esc(d.certNo||'—')}</td><td>${d.scanUrl?`<a href="${esc(d.scanUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${chip('ឯកសារ ↗','ok')}</a>`:''}<button class="btn sm" title="បន្ថែមសញ្ញាបត្រ" onclick="event.stopPropagation();degForm('','${d.staffId}')">＋</button></td></tr>`;}).join('')||'<tr><td colspan="9" class="empty">គ្មានទិន្នន័យ</td></tr>'}</tbody></table></div></div>`;
  }else{
   const R=best.filter(x=>(!DEG_F||(DEG_F==='none'?!x.d:x.d&&degOk(x.d)))&&(!q||(x.s.name+' '+(x.d?[x.d.major,x.d.school].join(' '):'')).toLowerCase().includes(q))).sort((a,b)=>ord.get(a.s.id)-ord.get(b.s.id));
   body=`<div class="card p0"><div class="tw"><table class="t"><thead><tr><th>#</th><th>បុគ្គលិក</th><th>មុខតំណែង</th><th>កម្រិតខ្ពស់បំផុត</th><th>ឯកទេស/ជំនាញ</th><th>ឆ្នាំ</th><th></th></tr></thead><tbody>${R.map((x,i)=>{const l=x.d?degLv(x.d.level):null;return `<tr><td class="mono">${khD(i+1)}</td><td><b>${esc(x.s.name)}</b></td><td class="sub">${esc(x.s.title||'')}</td><td>${l?chip(l[1],''):chip('មិនទាន់មាន','wa')}</td><td>${esc(x.d?(x.d.major||x.d.title||''):'')}</td><td class="mono">${esc(x.d?x.d.year||'':'')}</td><td><button class="btn sm" onclick="degForm('','${x.s.id}')">＋</button></td></tr>`;}).join('')||'<tr><td colspan="7" class="empty">គ្មានទិន្នន័យ</td></tr>'}</tbody></table></div></div>`;}
@@ -1770,7 +1771,7 @@ function galPeople(y,m){const cy=new Date().getFullYear(),cur=all('staff').filte
  return r.rows.map(x=>{const m=byN[xN(x.name)];return {s:m||null,name:x.name,sex:x.sex||(m&&m.sex)||'',prof:m?profOf(m):profOf({title:x.title,name:x.name}),photo:m&&m.photo||'',id:m&&m.id};});}
 function vGallery(){const cy=new Date().getFullYear(),ys=[...new Set([cy,...rosList().map(r=>+r.year)])].sort((a,b)=>b-a);if(!GAL_Y||!ys.includes(+GAL_Y))GAL_Y=String(cy);
  if(GAL_M&&!rosMons(GAL_Y).includes(GAL_M))GAL_M='';
- const P=galPeople(GAL_Y,GAL_M),groups=[...PROFS.map(x=>({k:x[0],km:x[1],en:x[2],c:x[3]})),{k:'other',km:'ផ្សេងៗ',en:'Others',c:'#64748B'}].map(g=>Object.assign(g,{L:P.filter(p=>p.prof===g.k)})).filter(g=>g.L.length);
+ const P=galPeople(GAL_Y,GAL_M),groups=[...PROFS.map(x=>({k:x[0],km:x[1],en:x[2],c:x[3]})),{k:'other',km:'ផ្សេងៗ',en:'Others',c:'#64748B'}].map(g=>Object.assign(g,{L:P.filter(p=>g.k==='other'?!PROFS.some(x=>x[0]===p.prof):p.prof===g.k)})).filter(g=>g.L.length);
  const mx=Math.max(1,...groups.map(g=>g.L.length)),withPh=P.filter(p=>p.photo).length;
  const opts=ys.map(y=>`<option value="${y}" ${String(y)===GAL_Y?'selected':''}>${khD(y)}${y===cy?' (បច្ចុប្បន្ន)':''}</option>`).join('');
  const chart=`<div class="bar"><label class="sub">ឆ្នាំ</label><select title="ឆ្នាំ" onchange="GAL_Y=this.value;GAL_M='';render()">${opts}</select><span class="sub">${khD(P.length)} នាក់ · រូបថត ${khD(withPh)}/${khD(P.length)}</span></div>${monBar(GAL_Y,GAL_M,'galMon')}`;
@@ -1780,11 +1781,15 @@ function vGallery(){const cy=new Date().getFullYear(),ys=[...new Set([cy,...rosL
 let GAL_P=[];
 function galFlame(c,s,col){c.beginPath();c.moveTo(0,0);c.bezierCurveTo(.5*s,-.05*s,.45*s,-.5*s,.2*s,-.55*s);c.bezierCurveTo(.36*s,-.7*s,.1*s,-.85*s,0,-s);c.bezierCurveTo(-.1*s,-.85*s,-.36*s,-.7*s,-.2*s,-.55*s);c.bezierCurveTo(-.45*s,-.5*s,-.5*s,-.05*s,0,0);c.closePath();c.fillStyle=col;c.fill();c.beginPath();c.moveTo(0,-.12*s);c.bezierCurveTo(.18*s,-.15*s,.17*s,-.4*s,0,-.62*s);c.bezierCurveTo(-.17*s,-.4*s,-.18*s,-.15*s,0,-.12*s);c.fillStyle='rgba(122,16,32,.85)';c.fill();}
 function galRosette(c,x,y,r,gold,red){c.save();c.translate(x,y);for(let i=0;i<8;i++){c.save();c.rotate(i*Math.PI/4);galFlame(c,r,gold);c.restore();}c.beginPath();c.arc(0,0,r*.3,0,7);c.fillStyle=red;c.fill();c.lineWidth=2;c.strokeStyle=gold;c.stroke();c.beginPath();c.arc(0,0,r*.12,0,7);c.fillStyle=gold;c.fill();c.restore();}
-function galAvatar(c,x,y,w,sex){const f=sex==='F',bg=f?'#FBE3EC':'#DCEAF8',fg=f?'#D9648F':'#4A7FB8';c.save();c.beginPath();c.rect(x,y,w,w);c.clip();c.fillStyle=bg;c.fillRect(x,y,w,w);c.fillStyle=fg;const cx=x+w/2;
- if(f){c.beginPath();c.ellipse(cx,y+w*.4,w*.25,w*.3,0,0,7);c.fill();c.fillRect(cx-w*.25,y+w*.4,w*.5,w*.3);}
- c.beginPath();c.ellipse(cx,y+w*.42,w*.16,w*.19,0,0,7);c.fillStyle=f?'#FFF1F5':'#F3F8FE';c.fill();c.strokeStyle=fg;c.lineWidth=w*.02;c.stroke();
- c.fillStyle=fg;c.beginPath();c.ellipse(cx,y+w*1.02,w*.4,w*.34,0,0,7);c.fill();
- if(!f){c.beginPath();c.ellipse(cx,y+w*.3,w*.17,w*.09,0,Math.PI,0);c.fill();}c.restore();}
+function galAvatar(c,x,y,w,sex){const f=sex==='F',bg=f?'#F4E6EC':'#E3EAF3',suit=f?'#5B2336':'#1F3556',suit2=f?'#47192A':'#162843',sk='#D9B99B',cx=x+w/2;c.save();c.beginPath();c.rect(x,y,w,w);c.clip();c.fillStyle=bg;c.fillRect(x,y,w,w);
+ if(f){c.fillStyle='#2B1B1B';c.beginPath();c.ellipse(cx,y+w*.38,w*.2,w*.24,0,0,7);c.fill();c.fillRect(cx-w*.2,y+w*.38,w*.4,w*.26);}
+ c.fillStyle=sk;c.fillRect(cx-w*.05,y+w*.52,w*.1,w*.12);
+ c.fillStyle=suit;c.beginPath();c.moveTo(x+w*.08,y+w*1.02);c.bezierCurveTo(x+w*.1,y+w*.7,x+w*.3,y+w*.62,cx,y+w*.62);c.bezierCurveTo(x+w*.7,y+w*.62,x+w*.9,y+w*.7,x+w*.92,y+w*1.02);c.closePath();c.fill();
+ c.fillStyle='#fff';c.beginPath();c.moveTo(cx-w*.1,y+w*.62);c.lineTo(cx+w*.1,y+w*.62);c.lineTo(cx,y+w*.86);c.closePath();c.fill();
+ c.fillStyle=suit2;c.beginPath();c.moveTo(cx-w*.1,y+w*.62);c.lineTo(cx-w*.02,y+w*.88);c.lineTo(cx-w*.22,y+w*1.02);c.lineTo(cx-w*.26,y+w*.7);c.closePath();c.fill();c.beginPath();c.moveTo(cx+w*.1,y+w*.62);c.lineTo(cx+w*.02,y+w*.88);c.lineTo(cx+w*.22,y+w*1.02);c.lineTo(cx+w*.26,y+w*.7);c.closePath();c.fill();
+ if(!f){c.fillStyle='#8E1426';c.beginPath();c.moveTo(cx-w*.025,y+w*.66);c.lineTo(cx+w*.025,y+w*.66);c.lineTo(cx+w*.04,y+w*.84);c.lineTo(cx,y+w*.9);c.lineTo(cx-w*.04,y+w*.84);c.closePath();c.fill();}
+ c.fillStyle=sk;c.beginPath();c.ellipse(cx,y+w*.4,w*.15,w*.18,0,0,7);c.fill();
+ if(!f){c.fillStyle='#2B1B1B';c.beginPath();c.ellipse(cx,y+w*.31,w*.155,w*.1,0,Math.PI,0);c.fill();}c.restore();}
 function galImg(src){return new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});}
 async function galDraw(cv,fixed){cv=cv||document.getElementById('galcv');if(!cv)return;const P=GAL_P.slice(),n=P.length,W=1800,gold='#D9B44A',gold2='#F3DC8C',red='#6E0F1E',cream='#FBF3DC';
  const B=110,cols=Math.max(1,Math.min(n||1,Math.ceil(Math.sqrt((n||1)*1.5)))),rows=Math.ceil((n||1)/cols),inW=W-2*B-80,gap=22,tw=Math.min(230,(inW-gap*(cols-1))/cols),th=tw+46,headH=235;
