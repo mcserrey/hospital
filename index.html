@@ -358,7 +358,7 @@ function setMode(m){document.documentElement.dataset.mode=m;try{localStorage.set
 function toggleMode(){setMode(isDark()?'light':'dark');render();}
 function themeCard(){const cur=curTheme();return `<div class="card"><h4>🎨 ពណ៌កម្មវិធី</h4><div style="display:flex;gap:10px;margin-bottom:12px"><button class="btn ${isDark()?'':'pri'}" onclick="setMode('light');render()">☀️ ភ្លឺ</button><button class="btn ${isDark()?'pri':''}" onclick="setMode('dark');render()">🌙 ងងឹត (Night mode)</button></div><div style="display:flex;gap:10px;flex-wrap:wrap">${Object.entries(THEMES).map(([k,t])=>`<button class="btn ${k===cur?'pri':''}" style="gap:8px" onclick="applyTheme('${k}');render()"><i style="width:16px;height:16px;border-radius:50%;background:${t[1]};box-shadow:0 0 0 2px #fff,0 0 0 3px ${t[1]}55"></i>${t[0]}</button>`).join('')}</div></div>`;}
 try{const m=localStorage.getItem('kepadm_mode')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.mode=m;}catch(e){}applyTheme(curTheme());
-const COLL=['roster','attrep','dlg','staff','attendance','settings','docs','tasks','org','pbf','xcoef','fpcfg','duty','dutycfg','degree'];
+const COLL=['roster','attrep','dlg','staff','attendance','settings','docs','tasks','org','pbf','xcoef','fpcfg','duty','dutycfg','degree','nlist'];
 const ROLES={admin:'អ្នកគ្រប់គ្រង',doctor:'វេជ្ជបណ្ឌិត',nurse:'គិលានុបដ្ឋាក',pharmacist:'ឱសថការី',lab:'អ្នកពិសោធន៍',cashier:'បេឡាករ',staff:'បុគ្គលិកផ្សេងៗ'};
 const PAY={cash:'សាច់ប្រាក់ (Cash)',hef:'មូលនិធិសមធម៌ (HEF)',nssf:'ប.ស.ស (NSSF)',free:'ឥតគិតថ្លៃ (Free)'};
 const OUTC={recovered:'ជាសះស្បើយ',improved:'ធូរស្រាល',referred:'បញ្ជូនបន្ត',lama:'ចេញមុនពេល (LAMA)',died:'ស្លាប់'};
@@ -817,9 +817,17 @@ function vStaffCur(){photoAuto();const ad=ME.role==='admin';const every=Object.v
 const NL_DEF={title:'បញ្ជីឈ្មោះមន្ត្រីរាជការស៊ីវិលនិងមន្ត្រីជាប់កិច្ចសន្យា',sub:'នៃមន្ទីរពេទ្យខេត្តកែប',sign:'',full:false,prof:'',hide:[],extra:[],notes:{}};
 let NL_P=null,NL_M='';
 let NL_Y=today().slice(0,4);
-const nlCfg=y=>{y=String(y||NL_Y);const L=S().nameLists,raw=(L?L[y]:(y===today().slice(0,4)?S().nameList:null))||{};return Object.assign({},NL_DEF,raw,{year:y});};
-const nlYears=()=>[...new Set([...Object.keys(S().nameLists||{}),today().slice(0,4),NL_Y])].sort().reverse();
-function nlWrite(c,y,mo){y=String(y||NL_Y);const L=Object.assign({},S().nameLists||(S().nameList?{[today().slice(0,4)]:S().nameList}:{}));const m=mo||today().slice(0,7);c=Object.assign({},c);delete c.year;c.upd=[...new Set([...(c.upd||[]),m])].sort();c.snaps=Object.assign({},c.snaps||{});if(y===NL_Y)c.snaps[m.slice(5,7)]=nlSnapRows(c);L[y]=c;put('settings',Object.assign({},S(),{nameLists:L}));}
+function nlMig(){const st=S();if(!(st.nameLists||st.nameList))return;try{store.set('kepadm_nl_backup',JSON.stringify({at:Date.now(),nameLists:st.nameLists||null,nameList:st.nameList||null}));}catch(e){}
+ const L=Object.assign({},st.nameLists||{});if(!st.nameLists&&st.nameList)L[today().slice(0,4)]=st.nameList;
+ Object.keys(L).forEach(y=>{if(DB.nlist['nl_'+y]&&!DB.nlist['nl_'+y].deleted)return;const c=Object.assign({},L[y]),sn=c.snaps||{};delete c.snaps;delete c.year;put('nlist',{id:'nl_'+y,y,cfg:c});Object.keys(sn).forEach(m=>put('nlist',{id:'ns_'+y+'_'+m,y,mm:m,rows:sn[m]}));});
+ const n=Object.assign({},st);delete n.nameLists;delete n.nameList;put('settings',n);}
+const nlRec=()=>all('nlist');
+const nlCfg=y=>{y=String(y||NL_Y);nlMig();const rec=get('nlist','nl_'+y),snaps={};nlRec().filter(r=>r.id.startsWith('ns_')&&String(r.y)===y).forEach(r=>{snaps[r.mm]=r.rows;});return Object.assign({},NL_DEF,rec?rec.cfg:{},{snaps,year:y});};
+const nlYears=()=>{nlMig();return [...new Set([...nlRec().filter(r=>r.id.startsWith('nl_')).map(r=>String(r.y)),today().slice(0,4),NL_Y])].sort().reverse();};
+function nlStore(y,c){y=String(y);c=Object.assign({},c);const sn=c.snaps||{};delete c.snaps;delete c.year;const ex=DB.nlist['nl_'+y];put('nlist',Object.assign({},ex&&!ex.deleted?ex:{},{id:'nl_'+y,y,cfg:c,deleted:false}));
+ Object.keys(sn).forEach(m=>{const id='ns_'+y+'_'+m,o=DB.nlist[id];if(o&&!o.deleted&&JSON.stringify(o.rows)===JSON.stringify(sn[m]))return;put('nlist',Object.assign({},o||{},{id,y,mm:m,rows:sn[m],deleted:false}));});
+ nlRec().filter(r=>r.id.startsWith('ns_')&&String(r.y)===y&&!sn[r.mm]).forEach(r=>del('nlist',r.id));}
+function nlWrite(c,y,mo){y=String(y||NL_Y);const m=mo||today().slice(0,7);c=Object.assign({},c);c.upd=[...new Set([...(c.upd||[]),m])].sort();c.snaps=Object.assign({},c.snaps||{});if(y===NL_Y)c.snaps[m.slice(5,7)]=nlSnapRows(c);nlStore(y,c);}
 function nlViewRows(c){const sn=NL_M&&(c.snaps||{})[NL_M];return sn?sn.map((r,i)=>Object.assign({},r,{_x:i,id:'x'+i})):nlRows(c);}
 function nlVerLabel(c){c=c||nlCfg();return 'ឆ្នាំ '+khD(NL_Y)+(NL_M?' · '+((c.snapNames||{})[NL_M]||'ខែ '+khD(+NL_M)):'');}
 function nlVerBar(){const c=nlCfg();return `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 16px 0"><span class="sub">បញ្ជីឈ្មោះ៖</span><div class="tabs" style="margin:0">${nlYears().map(y=>`<button class="${y===NL_Y?'on':''}" onclick="nlYear('${y}')">ឆ្នាំ ${khD(y)}</button>`).join('')}</div><span class="sub">កំណែ៖</span><div class="tabs" style="margin:0"><button class="${NL_M?'':'on'}" onclick="nlMonth('')">បច្ចុប្បន្ន</button>${Object.keys(c.snaps||{}).sort().map(m=>`<button class="${NL_M===m?'on':''}" onclick="nlMonth('${m}')">${esc((c.snapNames||{})[m]||'ខែ '+khD(+m))}</button>`).join('')}</div></div>`;}
@@ -827,10 +835,10 @@ function nlSnapRows(c){return nlRows(c).map(r=>{const ex=r._x!=null;return {name
 function nlSet(k,v){const c=nlCfg();c[k]=v;nlWrite(c);render();}
 function nlYear(y){NL_Y=String(y);NL_M='';render();}
 function nlMonth(m){NL_M=m;render();}
-function nlPut(c,y){y=String(y||NL_Y);const L=Object.assign({},S().nameLists||(S().nameList?{[today().slice(0,4)]:S().nameList}:{}));c=Object.assign({},c);delete c.year;L[y]=c;put('settings',Object.assign({},S(),{nameLists:L}));}
+function nlPut(c,y){y=String(y||NL_Y);nlStore(y,c);}
 async function nlNewRev(){const cur=today().slice(5,7);const v=(window.prompt('កែប្រែថ្មី៖ បញ្ចូលលេខខែ (១-១២) សម្រាប់កំណែនេះ',String(+cur))||'').trim();if(!v)return;const n=+String(v).replace(/[០-៩]/g,d=>'០១២៣៤៥៦៧៨៩'.indexOf(d));if(!(n>=1&&n<=12)){toast('លេខខែមិនត្រឹមត្រូវ','bad');return;}const mm=pad(n);const c=nlCfg();if((c.snaps||{})[mm]&&!await ask('ខែ '+khD(n)+' មានកំណែរួចហើយ។ ជំនួសដោយបញ្ជីបច្ចុប្បន្ន?','ជំនួស'))return;NL_M='';nlWrite(nlCfg(),NL_Y,NL_Y+'-'+mm);NL_M=mm;toast('បានបង្កើតកំណែខែ '+khD(n),'ok');render();}
 function nlRenameMonth(){if(!NL_M){toast('ចុចជ្រើសខែជាមុន','bad');return;}const c=nlCfg();const cur=(c.snapNames||{})[NL_M]||'ខែ '+khD(+NL_M);const v=(window.prompt('ប្តូរឈ្មោះប៊ូតុងខែ',cur)||'').trim();if(!v)return;c.snapNames=Object.assign({},c.snapNames||{},{[NL_M]:v});nlPut(c);render();}
-function nlRenameYear(y){const old=String(y||NL_Y);const v=(window.prompt('ប្តូរឈ្មោះឆ្នាំ',old)||'').trim();if(!v||v===old)return;if(/[\/]/.test(v)){toast('ឈ្មោះមិនត្រឹមត្រូវ','bad');return;}if(nlYears().includes(v)){toast('ឈ្មោះនេះមានរួចហើយ','bad');return;}const c=nlCfg(old);const L=Object.assign({},S().nameLists||{});delete L[old];delete c.year;L[v]=c;put('settings',Object.assign({},S(),{nameLists:L}));NL_Y=v;NL_M='';render();}
+function nlRenameYear(y){const old=String(y||NL_Y);const v=(window.prompt('ប្តូរឈ្មោះឆ្នាំ',old)||'').trim();if(!v||v===old)return;if(/[\/]/.test(v)){toast('ឈ្មោះមិនត្រឹមត្រូវ','bad');return;}if(nlYears().includes(v)){toast('ឈ្មោះនេះមានរួចហើយ','bad');return;}const c=nlCfg(old);nlStore(v,c);nlRec().filter(r=>(r.id==='nl_'+old)||r.id.startsWith('ns_'+old+'_')).forEach(r=>del('nlist',r.id));NL_Y=v;NL_M='';render();}
 function nlNewYear(){NL_M='';const y=(window.prompt('បញ្ចូលឆ្នាំថ្មី (ឧ. 2027)',String(+nlYears()[0]+1))||'').trim();if(!/^\d{4}$/.test(y))return;NL_Y=y;render();}
 const PK_NAMES=['ឯកទេស','វេជ្ជបណ្ឌិត','ទន្តបណ្ឌិត','ឳសថការី','មន្ទីរពិសោធន៍','ព្យាបាលចលនា','វិទ្យុសាស្ត្រ','គិលានុបដ្ឋាក','ឆ្មប','ផ្សេងៗ','','','កម្មករ','អនាម័យ'];
 const nlPk=x=>{const km=(PROFS.find(q=>q[0]===(x.profX?'':profOf(x)))||[0,''])[1];const t=[x.profX,km,x.title].filter(Boolean).join(' ');const k=profOf(x);
@@ -1613,7 +1621,7 @@ function orgTemplate(){const mk=(title,parent,level,order)=>put('org',{title,par
  mk('ប្រធានការិយាល័យរដ្ឋបាល',a2,1,1);mk('ប្រធានការិយាល័យគណនេយ្យ',a2,1,2);toast('បានបង្កើតគំរូ — ចុចលើប្រអប់ដើម្បីដាក់ឈ្មោះ និងរូបថត','ok');render();}
 let ORG_MODE='auto';
 function orgPrint(){if(ORG_MODE==='auto'){printHTML(phead('រចនាសម្ព័ន្ធ'+esc(S().hospKm||''))+`<div style="text-align:center;margin-bottom:6px">តាមបញ្ជីឈ្មោះ ${nlVerLabel()}</div>`+orgAuto()+sig('ប្រធានមន្ទីរពេទ្យ',''),'A4L');return;}
- printHTML(phead('រចនាសម្ព័ន្ធ'+esc(S().hospKm||''))+`<div class="org">${orgTree('',true,0)}</div>`+sig('ប្រធានមន្ទីរពេទ្យ',''),'A4L');}
+ printHTML(phead('រចនាសម្ព័ន្ធ'+esc(S().hospKm||''))+`<div style="text-align:center;margin-bottom:6px">អង្គការលេខ · ${nlVerLabel()}</div>`+orgChart()+sig('ប្រធានមន្ទីរពេទ្យ',''),'A4L');}
 function orgAuto(){const rows=nlViewRows(nlCfg());const by=new Map();all('staff').forEach(x=>{const k=xN(x.name);if(!by.has(k))by.set(k,x);});
  const P=r=>String(r.post||'').trim();const kn=(m,k)=>(m.find(x=>x[0]===k)||[0,k||''])[1];
  const COL=['#C0392B','#7C3AED','#2F6FD6','#1F9D6B'],YEL='#F2C500',GLD='#B8912A',RED='#C0392B',BLU='#2563EB',GRY='#64748B';
@@ -1648,8 +1656,44 @@ function orgAuto(){const rows=nlViewRows(nlCfg());const by=new Map();all('staff'
   +bd('តួនាទីផ្សេងៗ',GRY,oth.map(r=>card(r,GRY)).join(''),oth.length)
   +bd('មន្ត្រី និងបុគ្គលិក តាមជំនាញ',COL[3],lowH,low.length)
   +(rows.length?'':'<div class="empty">បញ្ជីឈ្មោះនេះគ្មានទិន្នន័យ</div>')+`</div>`;}
-function offOrg(){photoAuto();const bar=`<div class="bar" style="flex-wrap:wrap"><div class="tabs" style="margin:0"><button class="${ORG_MODE==='auto'?'on':''}" onclick="ORG_MODE='auto';render()">🔗 តាមបញ្ជីឈ្មោះ</button><button class="${ORG_MODE==='manual'?'on':''}" onclick="ORG_MODE='manual';render()">✏️ គូរដោយដៃ</button></div><span class="sp"></span>${ORG_MODE==='auto'?`<button class="btn" onclick="orgPrint()">🖨️ បោះពុម្ព</button>`:''}</div>`;
- if(ORG_MODE==='manual')return bar+offOrgManual();
+function orgChart(){const rows=nlViewRows(nlCfg());const by=new Map();all('staff').forEach(x=>{const k=xN(x.name);if(!by.has(k))by.set(k,x);});
+ const P=r=>String(r.post||'').trim(),GLD='#B8912A',YEL='#F2C500',PUR='#7C3AED',RED='#C0392B',BLU='#2563EB',GRY='#64748B',GRN='#1F9D6B';
+ const top=rows.filter(r=>P(r)==='ប្រធានមន្ទីរពេទ្យ'),dep=rows.filter(r=>P(r)==='អនុប្រធានមន្ទីរពេទ្យ'),offR=rows.filter(r=>/^(ប្រធាន|អនុប្រធាន)ការិយាល័យ/.test(P(r)));
+ const card=(r,c)=>{const st=by.get(xN(r.name))||{};return `<div class="otc" style="--c:${c}">${st.photo?`<img src="${st.photo}" alt="">`:`<i>${esc(String(r.name||'?').trim()[0]||'?')}</i>`}<span><b>${esc(r.name||'')}</b><small>${esc(P(r)||'—')}</small></span></div>`;};
+ const node=(t,c,inner,wide)=>`<div class="otn${wide?' otw2':''}" style="--c:${c}"><div class="otl">${t}</div>${wide?`<div class="otcs">${inner}</div>`:inner}</div>`;
+ const sfx=[...new Set(['រដ្ឋបាល','គណនេយ្យ','បច្ចេកទេស','ថែទាំ',...offR.map(r=>P(r).replace(/^(ប្រធាន|អនុប្រធាន)ការិយាល័យ/,'').trim()).filter(Boolean)])];
+ const used=new Set([...top,...dep,...offR]),plain=new Set(['','មន្ត្រី','បុគ្គលិក']);
+ const mid=rows.filter(r=>!used.has(r)&&!plain.has(P(r)));mid.forEach(r=>used.add(r));const pi=r=>{const i=POSTS.indexOf(P(r));return i<0?99:i;};mid.sort((a,b)=>pi(a)-pi(b));
+ const isSec=r=>/ផ្នែក/.test(P(r)),isSal=r=>/សាល/.test(P(r)),sec=mid.filter(isSec),sal=mid.filter(r=>!isSec(r)&&isSal(r)),oth=mid.filter(r=>!isSec(r)&&!isSal(r)),low=rows.filter(r=>!used.has(r));
+ const grp={};low.forEach(r=>{const x=Object.assign({},r,PROFS.some(q=>q[0]===r.prof)?{}:{prof:'',profX:r.prof||''},{title:''});const g=PK_NAMES[nlPk(x)]||'ផ្សេងៗ';(grp[g]=grp[g]||[]).push(r);});
+ const gk=PK_NAMES.filter(Boolean).filter(g=>grp[g]);if(grp['ផ្សេងៗ']&&!gk.includes('ផ្សេងៗ'))gk.push('ផ្សេងៗ');
+ const N=sfx.length,d=dep.length,K='#94a3b8';
+ const ln=(x,y0,y1)=>`<i style="left:calc(${x}% - 1px);top:${y0}px;height:${y1-y0}px;width:2px"></i>`,hz=(x0,x1,y)=>`<i style="left:calc(${x0}% - 1px);top:${y-1}px;width:calc(${x1-x0}% + 2px);height:2px"></i>`;
+ const grid=cells=>`<div class="ogr" style="--n:${N}">${cells}</div>`,cell=(span,h)=>`<div style="grid-column:span ${span};display:flex;justify-content:center">${h}</div>`;
+ const stem=()=>`<div class="cnx" style="height:24px">${ln(50,0,24)}</div>`;
+ const offN=sfx.map(f=>{const m=[...offR.filter(r=>/^ប្រធាន/.test(P(r))&&P(r).replace(/^ប្រធានការិយាល័យ/,'').trim()===f),...offR.filter(r=>/^អនុប្រធាន/.test(P(r))&&P(r).replace(/^អនុប្រធានការិយាល័យ/,'').trim()===f)];return node('ការិយាល័យ'+esc(f),PUR,m.map(r=>card(r,PUR)).join(''));});
+ const oc=i=>(i+.5)/N*100;let out='';
+ if(top.length){out+=grid(cell(N,node('ប្រធានមន្ទីរពេទ្យ',GLD,top.map(r=>card(r,GLD)).join(''))));}
+ let groups=[];if(d){const ch=Math.ceil(N/d);for(let i=0;i<d;i++){const st=i*ch,en=Math.min(N,st+ch);if(st<en)groups.push({st,en,dp:dep[i]});}
+  if(dep.length>groups.length)groups[groups.length-1].extra=dep.slice(groups.length);}
+ if(d){const dc=groups.map(g=>(g.st+g.en)/2/N*100);
+  if(top.length){out+=`<div class="cnx" style="height:44px">${ln(50,0,22)}${hz(Math.min(50,...dc),Math.max(50,...dc),22)}${dc.map(x=>ln(x,22,44)).join('')}</div>`;}
+  out+=grid(groups.map(g=>cell(g.en-g.st,node('អនុប្រធានមន្ទីរពេទ្យ',YEL,[g.dp,...(g.extra||[])].map(r=>card(r,YEL)).join('')))).join(''));
+  out+=`<div class="cnx" style="height:44px">${groups.map(g=>{const pc=(g.st+g.en)/2/N*100,cc=[];for(let i=g.st;i<g.en;i++)cc.push(oc(i));return ln(pc,0,22)+hz(Math.min(pc,...cc),Math.max(pc,...cc),22)+cc.map(x=>ln(x,22,44)).join('');}).join('')}</div>`;}
+ else if(top.length){const cc=sfx.map((_,i)=>oc(i));out+=`<div class="cnx" style="height:44px">${ln(50,0,22)}${hz(Math.min(50,...cc),Math.max(50,...cc),22)}${cc.map(x=>ln(x,22,44)).join('')}</div>`;}
+ out+=grid(offN.map(h=>cell(1,h)).join(''));
+ const chain=[];
+ if(sec.length)chain.push(node('នាយផ្នែក ('+khD(sec.length)+' នាក់)',RED,sec.map(r=>card(r,RED)).join(''),1));
+ if(sal.length)chain.push(node('នាយសាល ('+khD(sal.length)+' នាក់)',BLU,sal.map(r=>card(r,BLU)).join(''),1));
+ if(oth.length)chain.push(node('តួនាទីផ្សេងៗ',GRY,oth.map(r=>card(r,GRY)).join(''),1));
+ if(low.length)chain.push(node('មន្ត្រី និងបុគ្គលិក '+khD(low.length)+' នាក់',GRN,gk.map(g=>`<div class="otgi"><span>${esc(g)}</span><b>${khD(grp[g].length)}</b></div>`).join(''),1));
+ if(chain.length){const oc2=sfx.map((_,i)=>oc(i));out+=`<div class="cnx" style="height:44px">${oc2.map(x=>ln(x,0,22)).join('')}${hz(Math.min(...oc2),Math.max(...oc2),22)}${ln(50,22,44)}</div>`;
+  out+=chain.map((h,i)=>(i?stem():'')+`<div class="otwr">${h}</div>`).join('');}
+ const css=`<style>.otw{overflow:auto;padding:10px 6px 18px}.otree{min-width:${Math.max(760,N*190)}px}.ogr{display:grid;grid-template-columns:repeat(var(--n),1fr)}.cnx{position:relative}.cnx i{position:absolute;background:${K};display:block}.otn{display:inline-block;vertical-align:top;border:2px solid var(--c);border-radius:12px;background:#fff;min-width:150px;max-width:210px;overflow:hidden;text-align:left;align-self:stretch}.otn.otw2{max-width:none;display:block;width:fit-content;margin:0 auto;min-width:300px}.otwr{display:flex;justify-content:center}.otcs{display:flex;flex-wrap:wrap;justify-content:center}.otcs .otc{width:200px;border-top:0;border-right:1px solid color-mix(in srgb,var(--c) 18%,#fff)}.otcs .otgi{display:flex;justify-content:space-between;gap:14px;padding:5px 12px;font-size:12px;width:190px;border-bottom:1px dashed #e2e8f0}.otree .otl{background:var(--c);color:#fff;font-weight:700;font-size:12.5px;padding:5px 10px;text-align:center;white-space:nowrap}.otc{display:flex;gap:8px;align-items:center;padding:6px 8px;border-top:1px solid color-mix(in srgb,var(--c) 25%,#fff)}.otc img,.otc i{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:top;flex:none;background:color-mix(in srgb,var(--c) 15%,#fff);color:var(--c);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;position:static}.otc span{display:flex;flex-direction:column;min-width:0}.otc b{font-size:12.5px;line-height:1.3}.otc small{font-size:11px;color:#64748b;line-height:1.3}</style>`;
+ if(!rows.length)return '<div class="empty">បញ្ជីឈ្មោះនេះគ្មានទិន្នន័យ</div>';
+ return css+`<div class="otw"><div class="otree">${out}</div></div>`;}
+function offOrg(){photoAuto();const bar=`<div class="bar" style="flex-wrap:wrap"><div class="tabs" style="margin:0"><button class="${ORG_MODE==='auto'?'on':''}" onclick="ORG_MODE='auto';render()">🏛️ រចនាសម្ព័ន្ធរួម</button><button class="${ORG_MODE==='chart'?'on':''}" onclick="ORG_MODE='chart';render()">🌳 អង្គការលេខ</button></div><span class="sp"></span><button class="btn" onclick="orgPrint()">🖨️ បោះពុម្ព</button></div>`;
+ if(ORG_MODE==='chart')return bar+`<div class="card" style="padding:2px 0 12px">${nlVerBar()}<div class="sub" style="padding:4px 16px 8px">អង្គការលេខ បង្កើតស្វ័យប្រវត្តិ តាមតួនាទីក្នុងបញ្ជីឈ្មោះ ${nlVerLabel()}</div>${orgChart()}</div>`;
  return bar+`<div class="card" style="padding:2px 0 12px">${nlVerBar()}<div class="sub" style="padding:4px 16px 8px">រចនាសម្ព័ន្ធបង្កើតដោយស្វ័យប្រវត្តិ តាមតួនាទីក្នុងបញ្ជីឈ្មោះ ${nlVerLabel()} · ប្តូរឆ្នាំ/កំណែ ដើម្បីមើលរចនាសម្ព័ន្ធតាមឆ្នាំនោះ</div><div style="padding:0 14px">${orgAuto()}</div></div>`;}
 /* ================= BOOT ================= */
 
@@ -1774,10 +1818,12 @@ function vGallery(){const cy=new Date().getFullYear(),ys=[...new Set([cy,...rosL
  const P=galPeople(GAL_Y,GAL_M),groups=[...PROFS.map(x=>({k:x[0],km:x[1],en:x[2],c:x[3]})),{k:'other',km:'ផ្សេងៗ',en:'Others',c:'#64748B'}].map(g=>Object.assign(g,{L:P.filter(p=>g.k==='other'?!PROFS.some(x=>x[0]===p.prof):p.prof===g.k)})).filter(g=>g.L.length);
  const mx=Math.max(1,...groups.map(g=>g.L.length)),withPh=P.filter(p=>p.photo).length;
  const opts=ys.map(y=>`<option value="${y}" ${String(y)===GAL_Y?'selected':''}>${khD(y)}${y===cy?' (បច្ចុប្បន្ន)':''}</option>`).join('');
- const chart=`<div class="bar"><label class="sub">ឆ្នាំ</label><select title="ឆ្នាំ" onchange="GAL_Y=this.value;GAL_M='';render()">${opts}</select><span class="sub">${khD(P.length)} នាក់ · រូបថត ${khD(withPh)}/${khD(P.length)}</span></div>${monBar(GAL_Y,GAL_M,'galMon')}`;
- const ppl=groups.flatMap(g=>g.L.map(x=>Object.assign({},x,{c:g.c})));GAL_P=ppl;
+ const chartF=(n,w)=>`<div class="bar"><label class="sub">ឆ្នាំ</label><select title="ឆ្នាំ" onchange="GAL_Y=this.value;GAL_M='';render()">${opts}</select><span class="sub">${khD(n)} នាក់ · រូបថត ${khD(w)}/${khD(n)}</span></div>${monBar(GAL_Y,GAL_M,'galMon')}`;
+ const nc=nlCfg(GAL_Y),nsn=GAL_M&&(nc.snaps||{})[GAL_M],NR=nsn?nsn.slice():nlRows(nc),byN=new Map();all('staff').forEach(x=>{const k=xN(x.name);if(!byN.has(k))byN.set(k,x);});
+ const GC=g=>/ឧត្តម/.test(g||'')?'#C0392B':/មធ្យម/.test(g||'')?'#2563EB':/បឋម/.test(g||'')?'#1F9D6B':'#B8912A';
+ const ppl=NR.map(r=>{const x=byN.get(xN(r.name))||{};return {name:r.name,sex:r.sex||x.sex||'',photo:x.photo||'',id:x.id,c:GC(r.grade),t:/^ប្រធានមន្ទីរពេទ្យ/.test(r.post||'')?0:/^អនុប្រធានមន្ទីរពេទ្យ/.test(r.post||'')?1:2};});GAL_P=ppl;const withPh2=ppl.filter(x=>x.photo).length;
  setTimeout(galDraw,0);
- return chart+`<div style="height:14px"></div><div class="card" style="padding:10px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 4px 10px"><b>🖼 កម្រងរូប ប្រចាំឆ្នាំ</b><span class="sub">${khD(ppl.length)} នាក់ · ស៊ុមក្បាច់ខ្មែរ</span><span class="sp"></span><button class="btn sm" onclick="galPrint()">🖨 បោះពុម្ព</button><button class="btn sm pri" onclick="galPng()">⬇ រូបភាព PNG</button></div><canvas id="galcv" style="width:100%;height:auto;border-radius:6px;display:block"></canvas></div>`+(withPh<P.length?`<div class="sub" style="margin-top:8px">💡 ដាក់រូបថត៖ បុគ្គលិក → ទិន្នន័យមន្ត្រី → ចុចឈ្មោះ → «📷 រូបថតបុគ្គលិក» ឬដាក់រូបក្នុងថត Drive តាមឈ្មោះ។</div>`:'');}
+ return chartF(ppl.length,withPh2)+`<div style="height:14px"></div><div class="card" style="padding:10px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 4px 10px"><b>🖼 កម្រងរូប ប្រចាំឆ្នាំ</b><span class="sub">${khD(ppl.length)} នាក់ · តាមបញ្ជីឈ្មោះ</span><span class="sub"><i style="display:inline-block;width:10px;height:10px;background:#C0392B;border-radius:2px"></i> ឧត្តម &nbsp;<i style="display:inline-block;width:10px;height:10px;background:#2563EB;border-radius:2px"></i> មធ្យម &nbsp;<i style="display:inline-block;width:10px;height:10px;background:#1F9D6B;border-radius:2px"></i> បឋម</span><span class="sp"></span><button class="btn sm" onclick="galPrint()">🖨 បោះពុម្ព</button><button class="btn sm pri" onclick="galPng()">⬇ រូបភាព PNG</button></div><canvas id="galcv" style="width:100%;height:auto;border-radius:6px;display:block"></canvas></div>`+(withPh2<ppl.length?`<div class="sub" style="margin-top:8px">💡 ដាក់រូបថត៖ បុគ្គលិក → ទិន្នន័យមន្ត្រី → ចុចឈ្មោះ → «📷 រូបថតបុគ្គលិក» ឬដាក់រូបក្នុងថត Drive តាមឈ្មោះ។</div>`:'');}
 let GAL_P=[];
 function galFlame(c,s,col){c.beginPath();c.moveTo(0,0);c.bezierCurveTo(.5*s,-.05*s,.45*s,-.5*s,.2*s,-.55*s);c.bezierCurveTo(.36*s,-.7*s,.1*s,-.85*s,0,-s);c.bezierCurveTo(-.1*s,-.85*s,-.36*s,-.7*s,-.2*s,-.55*s);c.bezierCurveTo(-.45*s,-.5*s,-.5*s,-.05*s,0,0);c.closePath();c.fillStyle=col;c.fill();c.beginPath();c.moveTo(0,-.12*s);c.bezierCurveTo(.18*s,-.15*s,.17*s,-.4*s,0,-.62*s);c.bezierCurveTo(-.17*s,-.4*s,-.18*s,-.15*s,0,-.12*s);c.fillStyle='rgba(122,16,32,.85)';c.fill();}
 function galRosette(c,x,y,r,gold,red){c.save();c.translate(x,y);for(let i=0;i<8;i++){c.save();c.rotate(i*Math.PI/4);galFlame(c,r,gold);c.restore();}c.beginPath();c.arc(0,0,r*.3,0,7);c.fillStyle=red;c.fill();c.lineWidth=2;c.strokeStyle=gold;c.stroke();c.beginPath();c.arc(0,0,r*.12,0,7);c.fillStyle=gold;c.fill();c.restore();}
@@ -1792,8 +1838,12 @@ function galAvatar(c,x,y,w,sex){const f=sex==='F',bg=f?'#F4E6EC':'#E3EAF3',suit=
  if(!f){c.fillStyle='#2B1B1B';c.beginPath();c.ellipse(cx,y+w*.31,w*.155,w*.1,0,Math.PI,0);c.fill();}c.restore();}
 function galImg(src){return new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});}
 async function galDraw(cv,fixed){cv=cv||document.getElementById('galcv');if(!cv)return;const P=GAL_P.slice(),n=P.length,W=1800,gold='#D9B44A',gold2='#F3DC8C',red='#6E0F1E',cream='#FBF3DC';
- const B=110,cols=Math.max(1,Math.min(n||1,Math.ceil(Math.sqrt((n||1)*1.5)))),rows=Math.ceil((n||1)/cols),inW=W-2*B-80,gap=22,tw=Math.min(230,(inW-gap*(cols-1))/cols),th=tw+46,headH=235;
- const H=Math.round(2*B+headH+rows*th+(rows-1)*gap+90);cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ const B=110,inW=W-2*B-80,gap=22,headH=235,T0=P.filter(p=>p.t===0),T1=P.filter(p=>p.t===1),T2=P.filter(p=>p.t===2),n2=T2.length;
+ const cols=Math.max(1,Math.min(n2||1,Math.ceil(Math.sqrt((n2||1)*1.5)))),tw=Math.min(230,(inW-gap*(cols-1))/cols),s0=Math.min(340,Math.round(tw*1.6)),s1=Math.min(280,Math.round(tw*1.25));
+ const RW=[];T0.forEach(p=>RW.push({it:[p],sz:s0}));
+ const c1=Math.max(1,Math.floor((inW+gap)/(s1+gap)));for(let i=0;i<T1.length;i+=c1)RW.push({it:T1.slice(i,i+c1),sz:s1});
+ for(let i=0;i<n2;i+=cols)RW.push({it:T2.slice(i,i+cols),sz:tw});
+ const H=Math.round(2*B+headH+RW.reduce((a,r)=>a+r.sz+46+gap,0)+70);cv.width=W;cv.height=H;const c=cv.getContext('2d');
  const imgs=await Promise.all(P.map(p=>galImg(p.photo)));
  if(!document.body.contains(cv)&&!fixed)return;
  const lg=c.createLinearGradient(0,0,0,H);lg.addColorStop(0,'#8E1426');lg.addColorStop(1,'#5A0B18');c.fillStyle=lg;c.fillRect(0,0,W,H);
@@ -1812,14 +1862,15 @@ async function galDraw(cv,fixed){cv=cv||document.getElementById('galcv');if(!cv)
  c.fillText(ttl,W/2,iy+160);
  c.font='500 24px "Battambang","Noto Sans Khmer",sans-serif';c.fillStyle='#8A6A1C';c.fillText('មន្ទីរពេទ្យខេត្តកែប · '+khD(n)+' នាក់',W/2,iy+200);
  c.strokeStyle=gold;c.lineWidth=2;c.beginPath();c.moveTo(W/2-260,iy+218);c.lineTo(W/2+260,iy+218);c.stroke();
- const y0=B+headH+22;
- for(let r=0;r<rows;r++){const cnt=Math.min(cols,n-r*cols),rw=cnt*tw+(cnt-1)*gap,x0=(W-rw)/2;
-  for(let k=0;k<cnt;k++){const i=r*cols+k,p=P[i],x=x0+k*(tw+gap),y=y0+r*(th+gap);
-   c.fillStyle=gold;c.fillRect(x-5,y-5,tw+10,tw+10);c.fillStyle='#fff';c.fillRect(x-2,y-2,tw+4,tw+4);
-   const im=imgs[i];if(im){const q=Math.min(im.width,im.height);c.drawImage(im,(im.width-q)/2,0,q,q,x,y,tw,tw);}else{galAvatar(c,x,y,tw,p.sex);}
-   c.fillStyle=p.c;c.fillRect(x-5,y+tw+5,tw+10,5);
-   let nf=26;c.font=`600 ${nf}px "Battambang","Noto Sans Khmer",sans-serif`;while(c.measureText(p.name).width>tw+8&&nf>12){nf--;c.font=`600 ${nf}px "Battambang","Noto Sans Khmer",sans-serif`;}
-   c.fillStyle=red;c.textAlign='center';c.fillText(p.name,x+tw/2,y+tw+38);}}
+ let yy=B+headH+22;
+ RW.forEach(r=>{const sz=r.sz,cnt=r.it.length,rw=cnt*sz+(cnt-1)*gap,x0=(W-rw)/2,y=yy;
+  r.it.forEach((p,k)=>{const x=x0+k*(sz+gap),im=imgs[P.indexOf(p)];
+   c.fillStyle=p.c;c.fillRect(x-8,y-8,sz+16,sz+16);c.fillStyle='#fff';c.fillRect(x-3,y-3,sz+6,sz+6);
+   if(im){const q=Math.min(im.width,im.height);c.drawImage(im,(im.width-q)/2,0,q,q,x,y,sz,sz);}else{galAvatar(c,x,y,sz,p.sex);}
+   c.fillStyle=p.c;c.fillRect(x-8,y+sz+8,sz+16,6);
+   let nf=p.t===0?34:p.t===1?30:26;c.font=`600 ${nf}px "Battambang","Noto Sans Khmer",sans-serif`;while(c.measureText(p.name).width>sz+8&&nf>12){nf--;c.font=`600 ${nf}px "Battambang","Noto Sans Khmer",sans-serif`;}
+   c.fillStyle=red;c.textAlign='center';c.fillText(p.name,x+sz/2,y+sz+(p.t===0?46:p.t===1?42:38));});
+  yy+=sz+46+gap;});
  c.textAlign='left';}
 function galPng(){const cv=document.createElement('canvas');galDraw(cv,true).then(()=>{const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='បណ្តុំរូប-'+GAL_Y+(GAL_M?'-'+GAL_M:'')+'.png';a.click();});}
 function galPrint(){const cv=document.createElement('canvas');galDraw(cv,true).then(()=>printHTML(`<div style="text-align:center"><img src="${cv.toDataURL('image/png')}" style="max-width:100%;max-height:270mm"></div>`,'A4'));}
