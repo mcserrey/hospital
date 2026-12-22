@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="km"><head><meta charset="utf-8"><title>កំពុងបើក…</title><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="font-family:sans-serif;text-align:center;padding:40px">កំពុងបើកទំព័រ…
+<script>
+// GitHub Pages: /hospital/<អត្តលេខ> → /hospital/?id=<អត្តលេខ>
+var seg=location.pathname.split('/').filter(Boolean);
+if(seg.length>=2){location.replace('/'+seg[0]+'/?id='+encodeURIComponent(decodeURIComponent(seg[seg.length-1])));}
+else if(seg.length===1){location.replace('/?id='+encodeURIComponent(decodeURIComponent(seg[0])));}
+else location.replace('/');
+</script></body></html>
