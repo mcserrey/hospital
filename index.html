@@ -1810,7 +1810,7 @@ function orgAuto(){const rows=nlViewRows(nlCfg());const by=new Map();all('staff'
   +(rows.length?'':'<div class="empty">បញ្ជីឈ្មោះនេះគ្មានទិន្នន័យ</div>')+`</div>`;}
 function orgChart(){const rows=nlViewRows(nlCfg());const by=new Map();all('staff').forEach(x=>{const k=xN(x.name);if(!by.has(k))by.set(k,x);});
  const P=r=>String(r.post||'').trim(),GLD='#B8912A',YEL='#F2C500',PUR='#7C3AED',RED='#C0392B',BLU='#2563EB',GRY='#64748B',GRN='#1F9D6B';
- const top=rows.filter(r=>P(r)==='ប្រធានមន្ទីរពេទ្យ'),dep=rows.filter(r=>P(r)==='អនុប្រធានមន្ទីរពេទ្យ'),offR=rows.filter(r=>/^(ប្រធាន|អនុប្រធាន)ការិយាល័យ/.test(P(r)));
+ const top=rows.filter(r=>P(r)==='ប្រធានមន្ទីរពេទ្យ'),dep=rows.filter(r=>P(r)==='អនុប្រធានមន្ទីរពេទ្យ').reverse(),offR=rows.filter(r=>/^(ប្រធាន|អនុប្រធាន)ការិយាល័យ/.test(P(r)));
  const card=(r,c)=>{const st=by.get(xN(r.name))||{};return `<div class="otc" style="--c:${c}">${st.photo?`<img src="${st.photo}" alt="">`:`<i>${esc(String(r.name||'?').trim()[0]||'?')}</i>`}<span><b>${esc(r.name||'')}</b><small>${esc(P(r)||'—')}</small></span></div>`;};
  const node=(t,c,inner,wide)=>`<div class="otn${wide?' otw2':''}" style="--c:${c}"><div class="otl">${t}</div>${wide?`<div class="otcs">${inner}</div>`:inner}</div>`;
  const sfx=[...new Set(['រដ្ឋបាល','គណនេយ្យ','បច្ចេកទេស','ថែទាំ',...offR.map(r=>P(r).replace(/^(ប្រធាន|អនុប្រធាន)ការិយាល័យ/,'').trim()).filter(Boolean)])];
