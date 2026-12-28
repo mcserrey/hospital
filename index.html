@@ -254,6 +254,7 @@ textarea{resize:vertical;min-height:62px;line-height:1.6}
 .dcats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:16px}
 .dcat{display:flex;align-items:center;gap:14px;padding:18px 20px;background:var(--card);border:1px solid var(--ln);border-left:5px solid var(--c);border-radius:10px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:box-shadow .15s,border-color .15s}
 .dcat{background:color-mix(in srgb,var(--c) 9%,var(--card))}.dcat:hover{box-shadow:0 4px 14px rgba(13,43,53,.1)}.dcat.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset}.dcat.dz,.drow.dz{outline:2px dashed var(--pr);background:rgba(10,124,134,.07)}
+.dbig{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}.dbc{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:30px 26px;min-height:170px;background:color-mix(in srgb,var(--c) 10%,var(--card));border:1px solid var(--ln);border-top:6px solid var(--c);border-radius:14px;cursor:pointer;text-align:left;font:inherit;color:inherit}.dbc:hover{box-shadow:0 8px 24px rgba(13,43,53,.14);transform:translateY(-2px)}.dbc.dz{outline:3px dashed var(--c)}.dbc .ic{font-size:46px}.dbc b{font-size:22px}.dbc small{color:var(--mu);font-size:14px}
 .dcat .ic{font-size:30px}.dcat b{display:block;font-size:18px}.dcat small{color:var(--mu)}
 .bc{display:flex;align-items:center;flex-wrap:wrap;gap:2px;min-width:0}.bcb{border:0;background:transparent;padding:4px 8px;border-radius:6px;cursor:pointer;color:var(--pr);font:inherit;font-weight:500}.bcb:hover{background:rgba(10,124,134,.1)}.bcb.cur{color:inherit;font-weight:700;cursor:default}.bcs{color:var(--mu)}
 .drv td.nm{display:flex;align-items:center;gap:10px}.drv .fi{font-size:20px}.drv .acts{white-space:nowrap;text-align:right}.drv .acts .btn{margin-left:4px}.drow.cutd{opacity:.45}
@@ -518,10 +519,11 @@ const PAGES=[
  {id:'att',km:'វត្តមាន',en:'Attendance',g:'វត្តមាន-វេនយាម',i:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'},
  {id:'duty',km:'វេនយាម',en:'Duty roster',g:'វត្តមាន-វេនយាម',i:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'},
  {id:'leave',km:'ច្បាប់ & អវត្តមាន',en:'Leave & absence',g:'វត្តមាន-វេនយាម',i:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'},
- {id:'pbf',km:'PBF',en:'Monthly attendance score',g:'ប្រាក់លើកទឹកចិត្ត',i:'<circle cx="12" cy="9" r="5"/><path d="M9 13.5L8 21l4-2 4 2-1-7.5"/>'},
- {id:'alloc',km:'តារាងបែងចែក',en:'Incentive allocation',g:'ប្រាក់លើកទឹកចិត្ត',i:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>'},
- {id:'docs',km:'លិខិត & ឯកសារ',en:'Documents',g:'ការិយាល័យ',i:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'},
+ {id:'pbf',km:'PBF',en:'PBF',g:'វត្តមាន-វេនយាម',i:'<circle cx="12" cy="9" r="5"/><path d="M9 13.5L8 21l4-2 4 2-1-7.5"/>'},
  {id:'tasks',km:'ការងារ',en:'Tasks',g:'ការិយាល័យ',i:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>'},
+ {id:'letters',km:'លិខិត',en:'Letters',g:'ការិយាល័យ',i:'<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>'},
+ {id:'reports',km:'របាយការណ៍',en:'Reports',g:'ការិយាល័យ',i:'<path d="M5 3h14v18H5z"/><path d="M9 17v-4M12 17V8M15 17v-6"/>'},
+ {id:'docs',km:'ឯកសារ',en:'Documents',g:'ការិយាល័យ',i:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'},
  {id:'profile',km:'Dashboard ផ្ទាល់ខ្លួន',en:'Personal dashboard',g:'វត្តមាន-វេនយាម',hide:1,i:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>'},
  {id:'attendance',km:'Dashboard ផ្ទាល់ខ្លួន',en:'My dashboard',g:'ការងារ',i:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'},
  {id:'settings',km:'ការកំណត់',en:'Settings',g:'ប្រព័ន្ធ',i:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'}];
@@ -1815,10 +1817,11 @@ async function dlgDel(id){if(!await ask('លុបលិខិតនេះ? <spa
 
 /* ================= DOCUMENTS · GOOGLE DRIVE (List View) ================= */
 const DRV_ROOT='176OuL3_MLryovGwaeMDuU0ddlvXEI0wJ';
-const DRV_CATS=[['adm','រដ្ឋបាល','Administration','#2F6FD6'],['acc','គណនេយ្យ','Accounting','#0A9B8E'],['tech','បច្ចេកទេស','Technical','#C98A0B'],['care','ថែទាំ','Maintenance','#D9506F'],['store','ឃ្លាំងឯកសារ','Document archive','#7C5CD6']];
+const DRV_CATS=[['adm','រដ្ឋបាល','Administration','#2F6FD6'],['acc','គណនេយ្យ','Accounting','#0A9B8E'],['tech','បច្ចេកទេស','Technical','#C98A0B'],['care','ថែទាំ','Maintenance','#D9506F'],['store','ឃ្លាំងឯកសារ','Document archive','#7C5CD6'],['lt','លិខិត','Letters','#E0572F'],['rp','របាយការណ៍','Reports','#8E44AD']];
 let DOCTAB='drive';
 let DRV={stack:[],cat:null,items:null,loading:false,err:'',q:'',clip:null,cache:{},drag:null,booted:false};
 const drvRoot=()=>S().drvRoot||DRV_ROOT;
+const DRV_PGS=['docs','reports','letters'];
 const drvTop=()=>DRV.stack[DRV.stack.length-1];
 async function drvCall(o){const url=(META.gas||'').trim();if(!url)throw new Error('សូមដាក់ Apps Script URL នៅទំព័រ ការកំណត់');
  let j;try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:'drive'},o))});j=await r.json();}catch(e){throw new Error('មិនអាចតភ្ជាប់ Apps Script (ពិនិត្យអ៊ីនធឺណិត ឬ URL)');}
@@ -1844,27 +1847,32 @@ async function photoSync(manual){if(PH_BUSY)return;if(!(META.gas||'').trim()){if
  catch(e){if(manual)toast(e.message,'bad');}finally{PH_BUSY=false;}}
 function photoAuto(){if(PH_AUTO)return;PH_AUTO=true;setTimeout(()=>photoSync(false),1500);}
 async function drvBoot(){if(DRV.booted)return;DRV.booted=true;DRV.err='';
- try{let c=S().drvCats;if(!c||c.v!==3||DRV_CATS.some(x=>!c[x[0]])){const j=await drvCall({op:'ensure',root:drvRoot(),names:DRV_CATS.map(x=>x[1])});c={};DRV_CATS.forEach(x=>c[x[0]]=j.ids[x[1]]);c.v=3;put('settings',Object.assign({},S(),{drvCats:c}));}
-  drvOpenRoot();}catch(e){DRV.booted=false;DRV.err=e.message;DRV.loading=false;if(curPage==='docs')render();}}
+ try{let c=S().drvCats;if(!c||c.v!==4||DRV_CATS.some(x=>!c[x[0]])){const j=await drvCall({op:'ensure',root:drvRoot(),names:DRV_CATS.map(x=>x[1])});c={};DRV_CATS.forEach(x=>c[x[0]]=j.ids[x[1]]);c.v=4;put('settings',Object.assign({},S(),{drvCats:c}));}
+  drvOpenRoot();}catch(e){DRV.booted=false;DRV.err=e.message;DRV.loading=false;if(DRV_PGS.includes(curPage))render();}}
 function drvOpenRoot(){DRV.q='';DRV.stack=[{id:drvRoot(),name:'Hospital'}];DRV.items=DRV.cache[drvRoot()]||null;drvLoad();}
 function drvOpenCat(k){const c=(S().drvCats||{})[k];if(!c)return;DRV.q='';DRV.stack=[{id:drvRoot(),name:'Hospital'},{id:c,name:DRV_CATS.find(x=>x[0]===k)[1]}];DRV.items=DRV.cache[c]||null;drvLoad();}
 function drvEnter(id,name){DRV.stack.push({id,name});DRV.q='';DRV.items=DRV.cache[id]||null;drvLoad();}
 function drvNav(i){DRV.stack=DRV.stack.slice(0,i+1);DRV.q='';DRV.items=DRV.cache[drvTop().id]||null;drvLoad();}
-async function drvLoad(){const id=drvTop().id;DRV.loading=true;DRV.err='';if(curPage==='docs'&&DOCTAB==='drive')render();
+async function drvLoad(){const id=drvTop().id;DRV.loading=true;DRV.err='';if(DRV_PGS.includes(curPage)&&DOCTAB==='drive')render();
  try{const j=await drvCall({op:'list',folder:id});j.items.sort((a,b)=>(b.folder-a.folder)||String(a.name).localeCompare(String(b.name),'km'));DRV.cache[id]=j.items;if(drvTop().id===id)DRV.items=j.items;}
  catch(e){if(drvTop().id===id)DRV.err=e.message;}
- DRV.loading=false;if(curPage==='docs'&&DOCTAB==='drive')render();}
+ DRV.loading=false;if(DRV_PGS.includes(curPage)&&DOCTAB==='drive')render();}
 const drvIc=x=>x.folder?'📁':/pdf/.test(x.mime||'')?'📕':/word|document/.test(x.mime||'')?'📘':/sheet|excel/.test(x.mime||'')?'📗':/presentation|powerpoint/.test(x.mime||'')?'📙':/^image/.test(x.mime||'')?'🖼️':/zip|rar/.test(x.mime||'')?'🗜️':'📄';
 const drvTy=x=>x.folder?'ថត':(/pdf/.test(x.mime||'')?'PDF':/word|document/.test(x.mime||'')?'Word':/sheet|excel/.test(x.mime||'')?'Excel':/presentation|powerpoint/.test(x.mime||'')?'PowerPoint':/^image/.test(x.mime||'')?'រូបភាព':((x.name||'').split('.').pop().toUpperCase().slice(0,5)||'ឯកសារ'));
 const drvSz=n=>n==null||n===''?'—':n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1)+' MB';
-function vDocs(){DOCTAB='drive';setTimeout(drvBoot,0);return drvView();}
+function vDocs(){DOCTAB='drive';if(DRV.pg!=='docs'){DRV.pg='docs';if(DRV.booted&&S().drvCats)setTimeout(drvOpenRoot,0);}setTimeout(drvBoot,0);return drvView();}
+const vDrvPg=(pg,cat)=>{DOCTAB='drive';if(DRV.pg!==pg){DRV.pg=pg;setTimeout(async()=>{await drvBoot();if(curPage===pg)drvOpenCat(cat);},0);}return drvView();};
+function vReports(){return vDrvPg('reports','rp');}
+function vLetters(){return vDrvPg('letters','lt');}
 let TASKTAB='task';
 function vTasks(){const T=[['task','✅ ការងារ'],['log','📨 ចុះបញ្ជីលិខិត'],['dlg','📄 លិខិតផ្ទេរសិទ្ធ']],tabs=`<div class="tabs">${T.map(t=>`<button class="${TASKTAB===t[0]?'on':''}" onclick="TASKTAB='${t[0]}';render()">${t[1]}</button>`).join('')}</div>`;
  if(TASKTAB==='dlg')return tabs+vDlg();
  if(TASKTAB==='log')return tabs+offDocsTab('off_adm');
  return tabs+offTasksTab('off_adm');}
+function drvBig(){const cats=S().drvCats||{};return `<div class="dbig">${DRV_CATS.filter(x=>!['rp','lt'].includes(x[0])).map(x=>`<button class="dbc" style="--c:${x[3]}" onclick="${cats[x[0]]?`drvOpenCat('${x[0]}')`:`toast('កំពុងតភ្ជាប់ Drive…','wa')`}" ${cats[x[0]]?`ondragover="event.preventDefault();this.classList.add('dz')" ondragleave="this.classList.remove('dz')" ondrop="drvDrop(event,'${cats[x[0]]}')"`:''}><span class="ic">📁</span><b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div><div class="sub" style="margin-top:12px">ភ្ជាប់ជាមួយ Google Drive · ចុចលើ card ដើម្បីបើកថត ឬអូសឯកសារមកដាក់លើ card ដើម្បីផ្ទុកឡើង ${isHR()?`· <a target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/${drvRoot()}">បើក Drive ↗</a>`:''}</div>`;}
 function drvView(){const ed=isHR(),cats=S().drvCats||{},top=drvTop(),q=DRV.q.toLowerCase();
- const cards=`<div class="dcats">${DRV_CATS.map(x=>`<button class="dcat ${DRV.stack[1]&&DRV.stack[1].id===cats[x[0]]?'on':''}" style="--c:${x[3]}" onclick="drvOpenCat('${x[0]}')" ${cats[x[0]]?`ondragover="event.preventDefault();this.classList.add('dz')" ondragleave="this.classList.remove('dz')" ondrop="drvDrop(event,'${cats[x[0]]}')"`:''}><span class="ic">📁</span><span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('')}</div>`;
+ if(curPage==='docs'&&!DRV.err&&(!top||DRV.stack.length<=1)&&!DRV.q)return drvBig();
+ const cards=curPage!=='docs'?'':`<div class="dcats">${DRV_CATS.filter(x=>!['rp','lt'].includes(x[0])).map(x=>`<button class="dcat ${DRV.stack[1]&&DRV.stack[1].id===cats[x[0]]?'on':''}" style="--c:${x[3]}" onclick="drvOpenCat('${x[0]}')" ${cats[x[0]]?`ondragover="event.preventDefault();this.classList.add('dz')" ondragleave="this.classList.remove('dz')" ondrop="drvDrop(event,'${cats[x[0]]}')"`:''}><span class="ic">📁</span><span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('')}</div>`;
  if(DRV.err&&!top)return cards+`<div class="card"><div class="empty" style="padding:28px"><b style="color:var(--bad,#D64545)">${esc(DRV.err)}</b><div style="margin-top:12px"><button class="btn pri" onclick="DRV.booted=false;render()">ព្យាយាមម្តងទៀត</button> <a class="btn" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/${drvRoot()}">បើក Drive</a></div></div></div>`;
  if(!top)return cards+`<div class="card"><div class="empty" style="padding:28px">កំពុងតភ្ជាប់ Google Drive…</div></div>`;
  const its=(DRV.items||[]).filter(x=>!q||String(x.name).toLowerCase().includes(q));
@@ -2154,6 +2162,8 @@ function vInc(){const ed=isHR(),m=incKey(),D=incDays(m),WD=['អា','ច','អ'
  const tb=`<table class="t ict"><thead><tr><th style="width:90px">ថ្ងៃទី</th><th style="width:200px;text-align:right">ចំណូលសរុប (៛)</th><th>កំណត់សម្គាល់</th></tr></thead><tbody>${D.A.map(x=>`<tr class="${x.wd===0?'sun':''}"><td>${khD(x.d)} <small class="sub">${WD[x.wd]}</small></td><td><input inputmode="numeric" class="mono" ${ed?'':'disabled'} placeholder="0" value="${x.a?x.a.toLocaleString('en-US'):''}" onchange="incSetDay(${x.d},'amt',this)"></td><td><input class="n" ${ed?'':'disabled'} value="${esc(x.note)}" onchange="incSetDay(${x.d},'note',this)"></td></tr>`).join('')}</tbody><tfoot><tr><td style="text-align:left">សរុប</td><td id="inc_tot">${alFmt(D.tot)}</td><td></td></tr></tfoot></table>`;
  const yt=Array.from({length:12},(_,i)=>incMonSum(INC_Y,i+1)),side=`<div class="card" style="padding:10px"><h4 style="margin:0 0 6px">សរុបប្រចាំឆ្នាំ ${khD(INC_Y)}</h4>${KM.map((k,i)=>`<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--ln,#e2e8f0);font-size:13px;${INC_MN===i+1?'font-weight:700;color:var(--pr)':''}"><span>${k}</span><span id="inc_m${i+1}">${alFmt(yt[i])}</span></div>`).join('')}<div style="display:flex;justify-content:space-between;padding-top:8px;font-weight:700"><span>សរុបឆ្នាំ</span><span id="inc_yt">${alFmt(yt.reduce((a,b)=>a+b,0))}</span></div></div>`;
  return css+`<div class="bar">${yb}${mb}<span class="sub">វាយបញ្ចូលក្នុងថ្ងៃនីមួយៗ (រក្សាទុកស្វ័យប្រវត្តិ)</span><span class="sp"></span>${ed&&alRec(m)?`<button class="btn" onclick="incToAlloc()" title="ដាក់ចំណូលសរុបខែនេះជា «សរុបរួម» តារាងបែងចែក">↳ ប្រើជា សរុបរួម</button>`:''}<button class="btn" onclick="incExport()">⬇ Excel</button><button class="btn pri" onclick="incPrint()">🖨️</button></div><div class="icw"><div class="card p0"><div class="tw">${tb}</div></div>${side}</div>`;}
+let PBF_TAB='pbf';
+function vPbfPg(){const t=`<div class="tabs" style="margin-bottom:10px"><button class="${PBF_TAB==='pbf'?'on':''}" onclick="PBF_TAB='pbf';render()">⭐ ពិន្ទុ PBF</button><button class="${PBF_TAB==='alloc'?'on':''}" onclick="PBF_TAB='alloc';render()">💰 តារាងបែងចែក</button></div>`;return t+(PBF_TAB==='alloc'?vAlloc():offPbf());}
 function vAlloc(){const tabs=`<div class="tabs" style="margin-bottom:10px"><button class="${AL_TAB==='alloc'?'on':''}" onclick="AL_TAB='alloc';render()">💰 តារាងបែងចែក</button><button class="${AL_TAB==='inc'?'on':''}" onclick="AL_TAB='inc';render()">💵 ចំណូលប្រចាំថ្ងៃ</button></div>`;return tabs+(AL_TAB==='inc'?vInc():vAlloc0());}
 function alPrint(){const rec=alRec(AL_M||today().slice(0,7));if(!rec)return;const c=alCalc(rec),tr=rec.rows.map((r,i)=>`<tr><td>${khD(i+1)}</td><td style="text-align:left">${esc(r.name)}</td><td>${esc(alSex(r.sex))}</td><td style="text-align:left">${esc(r.post||'')}</td><td style="text-align:right">${alPt(r.pts)}</td><td style="text-align:right">${alFmt((+r.pts||0)*c.rate)}</td><td style="width:90px"></td></tr>`).join('');
  const sp=(n,l,v)=>`<tr><td>${khD(n)}</td><td colspan="3" style="text-align:left">${l}</td><td></td><td style="text-align:right">${alFmt(v)}</td><td></td></tr>`;
@@ -2421,7 +2431,7 @@ async function galDraw(cv,fixed){cv=cv||document.getElementById('galcv');if(!cv)
 function galPng(){const cv=document.createElement('canvas');galDraw(cv,true).then(()=>{const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='បណ្តុំរូប-'+GAL_Y+(GAL_M?'-'+GAL_M:'')+'.png';a.click();});}
 function galPrint(){const cv=document.createElement('canvas');galDraw(cv,true).then(()=>printHTML(`<div style="text-align:center"><img src="${cv.toDataURL('image/png')}" style="max-width:100%;max-height:270mm"></div>`,'A4'));}
 
-const VIEWS={overview:vOverview,allstaff:vStaff,gov:vGov,org:offOrg,att:vAtt,leave:offLeave,pbf:offPbf,alloc:vAlloc,xc:offX,fp:vFP,duty:vDuty,docs:vDocs,tasks:vTasks,attendance:()=>isHR()?vAtt():vProfile(ME.id),profile:()=>vProfile(isHR()&&PROF_ID?PROF_ID:ME.id),settings:vSet};
+const VIEWS={overview:vOverview,allstaff:vStaff,gov:vGov,org:offOrg,att:vAtt,leave:offLeave,pbf:vPbfPg,xc:offX,fp:vFP,duty:vDuty,docs:vDocs,tasks:vTasks,reports:vReports,letters:vLetters,attendance:()=>isHR()?vAtt():vProfile(ME.id),profile:()=>vProfile(isHR()&&PROF_ID?PROF_ID:ME.id),settings:vSet};
 load();seed();rosSeed();flush();
 setMode(document.documentElement.dataset.mode||'light');$('#lkHosp').textContent=S().hospKm||'';buildPad();setLockMode('login');clock();setInterval(clock,1000);updSync();
 document.addEventListener('keydown',e=>{if($('#lock').style.display!=='none'){if(/^\d$/.test(e.key))padKey(e.key);else if(e.key==='Backspace')padKey('<');else if(e.key==='Enter')padKey('OK');else if(e.key==='Escape')padKey('C');}});
